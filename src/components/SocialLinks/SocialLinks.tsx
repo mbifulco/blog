@@ -1,4 +1,3 @@
-import React from 'react';
 import posthog from 'posthog-js';
 
 import Link from '@components/Link';

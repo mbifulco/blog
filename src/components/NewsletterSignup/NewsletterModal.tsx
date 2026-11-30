@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useNewsletterModalTrigger } from '@hooks/useNewsletterModalTrigger';
 import { usePostHog } from 'posthog-js/react';
 

@@ -58,7 +58,7 @@
     "@trpc/react-query": "11.28.5",
     "@trpc/server": "11.31.3",
     "@types/mdx": "^2.0.14",
-    "@upstash/ratelimit": "^2.2.2",
+    "@upstash/ratelimit": "^2.2.3",
     "@upstash/redis": "^1.41.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
