@@ -76,7 +76,7 @@
     "pluralize": "^8.0.0",
     "postcss": "^8.5.34",
     "posthog-js": "^1.455.4",
-    "posthog-node": "^5.68.2",
+    "posthog-node": "^6.2.0",
     "prism-react-renderer": "^2.4.1",
     "react": "19.3.1",
     "react-aria": "^3.52.1",
