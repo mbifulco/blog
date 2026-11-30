@@ -1,6 +1,5 @@
 import type { BlockedSignup } from '@server/blockedSignups';
 import type { SubscriptionStatus } from '../../resend';
-import * as React from 'react';
 import { Section, Text } from 'react-email';
 
 import { EmailLayout, paragraph } from './EmailLayout';
