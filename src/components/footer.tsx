@@ -24,6 +24,11 @@ const Footer = () => {
                 Sponsorships &amp; Transparency
               </Link>
             </span>
+            <span>
+              <Link className="font-bold" href="/tools">
+                Tools I love
+              </Link>
+            </span>
             <span className="text-ink-muted text-xs">
               © 2019-{new Date().getFullYear()} Mike Bifulco
             </span>

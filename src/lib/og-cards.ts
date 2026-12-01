@@ -43,6 +43,10 @@ const buildOgCards = async (): Promise<Map<string, OgCard>> => {
       },
     ],
     ['tags', { kind: 'page', title: 'All tags', kicker: 'Browse' }],
+    [
+      'tools',
+      { kind: 'page', title: 'Tools I love', kicker: 'What I use to build' },
+    ],
     ['topics', { kind: 'page', title: 'Topics', kicker: 'Deep dives' }],
     ['work', { kind: 'page', title: 'My work around the web', kicker: 'Work' }],
   ]);

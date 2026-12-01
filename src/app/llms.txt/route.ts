@@ -1,8 +1,9 @@
+import { after } from 'next/server';
+import { flushLogs } from '@server/logging/otel-logs';
+
 import { getAllPosts } from '@lib/blog';
 import { getAllNewsletters } from '@lib/newsletters';
 import { getTopTags } from '@lib/tags';
-import { after } from 'next/server';
-import { flushLogs } from '@server/logging/otel-logs';
 import { ATPROTO_DID, BASE_SITE_URL } from '@/config';
 
 // Prerender at build time, like llms-full.txt and the .md twins. Rendering on
@@ -32,6 +33,7 @@ Mike Bifulco is a software engineer, startup founder, and developer advocate. He
 - [About Mike](${BASE_SITE_URL}/about): Full bio and background
 - [Work History](${BASE_SITE_URL}/work): Professional experience and projects
 - [Integrity & Values](${BASE_SITE_URL}/integrity): What Mike believes in
+- [Tools I Love](${BASE_SITE_URL}/tools): The tools Mike uses and recommends (some links are affiliate links)
 
 ## Newsletter
 

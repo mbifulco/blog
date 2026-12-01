@@ -55,6 +55,20 @@ export const WelcomeEmail = ({ firstName }: WelcomeEmailProps) => {
           </Text>
 
           <Text style={paragraph}>
+            <b>Tools I love</b> <br />
+            Curious what I use to build products and write this newsletter? I
+            keep a list of{' '}
+            <Link
+              href="https://mikebifulco.com/tools?utm_medium=email&utm_source=newsletter&utm_campaign=welcome_email&utm_content=tools_i_love"
+              className="text-pink-600"
+            >
+              my favorite tools
+            </Link>
+            . Some of the links there are affiliate links, which help support
+            Tiny Improvements at no extra cost to you.
+          </Text>
+
+          <Text style={paragraph}>
             Thanks again for joining Tiny Improvements. I can&apos;t wait to see
             what you build!
           </Text>
