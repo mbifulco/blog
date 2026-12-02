@@ -11,8 +11,18 @@ type UseNewsletterModalTriggerProps = {
   scrollDepth?: number; // percentage (0-100)
 };
 
-// Modal will not be shown on these paths
-const DO_NOT_SHOW_ON_PATHS = ['/subscribe', '/newsletter'];
+// Modal will not be shown on these paths. /tools is linked from the welcome
+// email, so most of its readers have just subscribed.
+const DO_NOT_SHOW_ON_PATHS = ['/subscribe', '/newsletter', '/tools'];
+
+// These pages have their own call to action; the announcement bar and the
+// floating subscribe button stay off them so they don't compete with it.
+const NO_NEWSLETTER_PROMPTS_ON_PATHS = ['/tools'];
+
+export const useHideNewsletterPrompts = () => {
+  const pathname = usePathname();
+  return !!pathname && NO_NEWSLETTER_PROMPTS_ON_PATHS.includes(pathname);
+};
 
 const wasDismissedRecently = () => {
   try {

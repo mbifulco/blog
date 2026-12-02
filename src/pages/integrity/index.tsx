@@ -3,6 +3,7 @@ import type { NextPage } from 'next';
 import { Colophon } from '@components/Colophon';
 import { Heading } from '@components/Heading';
 import { Image } from '@components/Image';
+import Link from '@components/Link';
 import TableOfContents from '@components/Post/TableOfContents';
 import SEO from '@components/seo';
 import SponsorCTA from '@components/SponsorCTA/SponsorCTA';
@@ -58,6 +59,17 @@ const Shop: NextPage = () => (
             <p>
               I will clearly disclose any relationships, sponsorships, or
               compensation received for content shared on any of my accounts.
+            </p>
+
+            <Heading as="h3" id="affiliate-links">
+              Affiliate Links
+            </Heading>
+            <p>
+              Some links on this site are affiliate or referral links, including
+              many on my list of <Link href="/tools">tools I love</Link>. If you
+              sign up through one, I may earn a commission or a credit, at no
+              extra cost to you. I only link to products I use and would
+              recommend anyway.
             </p>
 
             <Heading as="h3" id="relevance">
@@ -129,6 +141,7 @@ const Shop: NextPage = () => (
               { text: 'Sponsorship Principles', level: 2, slug: 'principles' },
               { text: 'Honesty First', level: 3, slug: 'honesty-first' },
               { text: 'Transparency', level: 3, slug: 'transparency' },
+              { text: 'Affiliate Links', level: 3, slug: 'affiliate-links' },
               { text: 'Relevance', level: 3, slug: 'relevance' },
               { text: 'Full Usage', level: 3, slug: 'full-usage' },
               {

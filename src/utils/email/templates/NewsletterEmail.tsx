@@ -110,6 +110,16 @@ export const NewsletterEmail = ({
             </Link>
             . It helps me out a great deal!
           </Text>
+          <Text className="italic text-gray-500">
+            Curious what I use to build things? See the{' '}
+            <Link
+              href="https://mikebifulco.com/tools?utm_medium=email&utm_source=newsletter&utm_campaign=newsletter_footer&utm_content=tools_i_love"
+              className="text-pink-600"
+            >
+              tools I love
+            </Link>
+            . Some of the links there are affiliate links.
+          </Text>
         </Column>
       </Row>
     </EmailLayout>

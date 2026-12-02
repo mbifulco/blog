@@ -62,6 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/topics',
     '/work',
     '/shop',
+    '/tools',
   ];
 
   // Create sitemap entries for static routes

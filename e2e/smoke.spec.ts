@@ -20,6 +20,22 @@ test('tags smoke test', async ({ page }) => {
   expect(true).toBe(true);
 });
 
+test('tools page lists tools and discloses affiliate links', async ({
+  page,
+}) => {
+  await page.goto('/tools');
+  await expect(page.locator('h1')).toContainText('Tools I love');
+  await expect(
+    page.getByRole('link', { name: 'PostHog', exact: true })
+  ).toHaveAttribute('href', /posthog\.com/);
+  await expect(page.locator('#affiliate-disclosure')).toContainText(
+    'affiliate'
+  );
+  await expect(
+    page.locator('footer').getByRole('link', { name: 'Tools I love' })
+  ).toHaveAttribute('href', '/tools');
+});
+
 test('sitemap smoke test', async ({ page }) => {
   await page.goto('/sitemap.xml');
   expect(true).toBe(true);
