@@ -3,7 +3,7 @@
  *
  * To add a tool, append an entry. To turn a plain link into an affiliate link,
  * swap `href` for the affiliate URL and set `affiliate: true` - the page then
- * marks the link `rel="sponsored"` and labels it as an affiliate link.
+ * marks the link `rel="sponsored"`.
  */
 
 export const toolCategories = [

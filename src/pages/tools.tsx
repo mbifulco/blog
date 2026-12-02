@@ -150,18 +150,11 @@ const ToolEntry: React.FC<ToolEntryProps> = ({
           <span className="sr-only"> (opens in a new tab)</span>
         </Link>
 
-        {(tool.affiliate || tool.readMore) && (
-          <div className="text-ink-muted flex flex-col gap-1 font-futura text-sm font-bold">
-            {tool.affiliate && (
-              <p className="text-riso-pink m-0">Affiliate link</p>
-            )}
-            {tool.readMore && (
-              <p className="m-0">
-                I wrote about it:{' '}
-                <Link href={tool.readMore.href}>{tool.readMore.label}</Link>
-              </p>
-            )}
-          </div>
+        {tool.readMore && (
+          <p className="text-ink-muted m-0 font-futura text-sm font-bold">
+            I wrote about it:{' '}
+            <Link href={tool.readMore.href}>{tool.readMore.label}</Link>
+          </p>
         )}
       </div>
     </article>
