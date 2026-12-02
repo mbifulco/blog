@@ -3,15 +3,14 @@
  *
  * To add a tool, append an entry. To turn a plain link into an affiliate link,
  * swap `href` for the affiliate URL and set `affiliate: true` - the page then
- * marks the link `rel="sponsored"` and moves the tool from the text list at
- * the bottom up to a picture card.
+ * marks the link `rel="sponsored"`.
  */
 
 export const toolCategories = [
-  'Know your users',
+  'Build better products',
   'Stay in flow',
   'Podcasts and video',
-  'Peace of mind',
+  'Keep things running',
 ] as const;
 
 export type ToolCategory = (typeof toolCategories)[number];
@@ -42,7 +41,7 @@ export type Tool = {
 };
 
 /** The tool printed large at the top of the page */
-export const featuredToolSlug = 'posthog';
+export const featuredToolSlug = 'descript';
 
 /** The short list under the intro, for readers who won't scroll */
 export const startHereSlugs = ['posthog', 'fathom', 'descript'];
@@ -54,14 +53,14 @@ export const tools: Tool[] = [
     // TODO: swap in the affiliate link and set `affiliate: true` once it arrives
     href: 'https://posthog.com',
     affiliate: false,
-    category: 'Know your users',
+    category: 'Build better products',
     description:
-      'Product analytics, session replay, feature flags, and A/B tests in one place. It runs the analytics on this site and at Craftwork, and it is how I tracked down a bug that was quietly eating my newsletter signups.',
+      'PostHog is how I tracked down a bug that was quietly eating dozens of newsletter signups a week for six months. It runs the analytics on this site and at Craftwork, with session replay, feature flags, and A/B tests in the same place.',
     bestFor:
-      'product teams who want analytics, session replay, and experiments in one place',
-    cta: 'Try PostHog',
-    imagePublicId: 'posts/posthog-helped-me-find-a-bug/cover',
-    imageAlt: 'Cover art from my article about finding a bug with PostHog',
+      'product teams who want analytics, session replay, and experiments in one tool',
+    cta: 'Try PostHog free',
+    imagePublicId: 'tools/posthog',
+    imageAlt: 'The PostHog homepage',
     readMore: {
       href: '/posts/posthog-helped-me-find-a-bug',
       label: 'How PostHog helped me find a bug',
@@ -72,9 +71,9 @@ export const tools: Tool[] = [
     name: 'Fathom Analytics',
     href: 'https://usefathom.com/ref/DPSSYB',
     affiliate: true,
-    category: 'Know your users',
+    category: 'Build better products',
     description:
-      "Simple, privacy-first web analytics on a single page. I switched this site from Google Analytics to Fathom back in 2020 and haven't missed the clutter.",
+      "Simple, privacy-first web analytics that fits on one screen. I switched this site from Google Analytics to Fathom back in 2020 and haven't missed the clutter.",
     bestFor:
       'site owners who want traffic numbers without tracking their visitors',
     cta: 'Get a $10 credit',
@@ -90,10 +89,11 @@ export const tools: Tool[] = [
     name: 'Mobbin',
     href: 'https://mobbin.com/?referrer_workspace_id=1a65606c-48bd-4922-aa2d-00c03ba1d853',
     affiliate: true,
-    category: 'Know your users',
+    category: 'Build better products',
     description:
-      'A hand-picked, searchable library of screenshots from well-designed apps, organized by workflow and feature. When I need to see how the best products handle a login or checkout screen, I start here.',
-    bestFor: 'designers and developers looking for proven UI patterns',
+      'A searchable library of real app screenshots, organized by flow. When I need to see how other products handle a login or checkout screen, I start here.',
+    bestFor:
+      'designers and developers who want to see how other products solved it',
     cta: 'Browse Mobbin',
     imagePublicId: 'newsletters/jakobs-law-design-ux/mobbin',
     imageAlt: 'Mobbin screenshot',
@@ -107,7 +107,7 @@ export const tools: Tool[] = [
     name: 'Resend',
     href: 'https://resend.com',
     affiliate: false,
-    category: 'Stay in flow',
+    category: 'Keep things running',
     description:
       'Email for developers. Every issue of Tiny Improvements, and the welcome email that may have sent you here, goes out through Resend and React Email.',
     bestFor: 'developers sending product email or a newsletter from code',
@@ -126,11 +126,11 @@ export const tools: Tool[] = [
     affiliate: true,
     category: 'Stay in flow',
     description:
-      'Voice-to-text for your Mac that understands code-speak surprisingly well. I use it constantly for notes to myself, rough designs, and messages to teammates.',
+      'Voice-to-text for your Mac that understands code-speak surprisingly well: say "users slash mike" and you get users/mike. I use it constantly for notes to myself, rough designs, and messages to teammates.',
     bestFor: 'anyone who thinks faster than they type',
     cta: 'Try WisprFlow free',
     imagePublicId: 'tools/wisprflow',
-    imageAlt: 'The Wispr Flow homepage',
+    imageAlt: 'The WisprFlow homepage',
     readMore: {
       href: '/newsletter/developer-product-engineer-tech-stack-2026',
       label: 'My 2026 developer tech stack',
@@ -160,7 +160,7 @@ export const tools: Tool[] = [
     affiliate: false,
     category: 'Stay in flow',
     description:
-      "The backbone of planning for my team. It's where our shared understanding of the work lives, for the humans and for the AI tools we point at it.",
+      'The backbone of planning for my team. Claude Code reads and updates our Linear tickets as work gets done, so documentation happens along the way.',
     bestFor: 'software teams planning work together',
     cta: 'Try Linear',
     imagePublicId: 'tools/linear',
@@ -177,7 +177,7 @@ export const tools: Tool[] = [
     affiliate: true,
     category: 'Podcasts and video',
     description:
-      "Podcast hosting that never breaks. I've hosted my shows here for years: starting a new one takes minutes, and getting listed in every major directory is dead easy.",
+      "Podcast hosting I've never once had to worry about. I've hosted my shows here for years: starting a new one takes minutes, and getting listed in every major directory is dead easy.",
     bestFor: 'anyone starting a podcast, or hosting several',
     cta: 'Start a 14-day free trial',
     imagePublicId: 'newsletters/take-my-money-tools-i-pay-for/transistor-fm',
@@ -190,7 +190,7 @@ export const tools: Tool[] = [
   {
     slug: 'descript',
     name: 'Descript',
-    href: 'https://get.descript.com/09k9hymsebq1',
+    href: 'https://get.descript.com/mikebifulco',
     affiliate: true,
     category: 'Podcasts and video',
     description:
@@ -212,8 +212,8 @@ export const tools: Tool[] = [
     affiliate: true,
     category: 'Podcasts and video',
     description:
-      'Remote recording for podcasts and video interviews. Everyone is recorded locally, so a shaky connection never ruins the take.',
-    bestFor: 'recording interviews with remote guests',
+      "Remote recording for podcasts and video interviews. I record APIs You Won't Hate on it: every guest is recorded locally, so a shaky connection doesn't ruin the take.",
+    bestFor: 'podcasters whose guests are never in the same room',
     cta: 'Start free with Riverside',
     imagePublicId: 'tools/riverside',
     imageAlt: 'The Riverside homepage',
@@ -223,9 +223,9 @@ export const tools: Tool[] = [
     name: 'Backblaze',
     href: 'https://secure.backblaze.com/r/00ponv',
     affiliate: true,
-    category: 'Peace of mind',
+    category: 'Keep things running',
     description:
-      "Set-it-and-forget-it cloud backup for your computer. Two is one, and one is none: this is my off-site copy, and it's well worth the price for peace of mind.",
+      "Set-it-and-forget-it cloud backup for your computer. Two is one, and one is none: Time Machine backs up to a NAS at home, and Backblaze is the copy that isn't in my house.",
     bestFor: "anyone with files they can't afford to lose",
     cta: 'Start a free backup trial',
     imagePublicId: 'tools/backblaze',
