@@ -120,22 +120,6 @@ export const tools: Tool[] = [
     },
   },
   {
-    slug: 'superhuman',
-    name: 'Superhuman',
-    href: 'https://superhuman.com/ti',
-    affiliate: true,
-    category: 'Stay in flow',
-    description:
-      'An email client designed for speed. It works with my Gmail accounts and lets me triage, filter, and reply without getting pulled off course.',
-    cta: 'Try Superhuman',
-    imagePublicId: 'sponsors/superhuman/new-year-new-habits',
-    imageAlt: 'Superhuman: new year, new habits',
-    readMore: {
-      href: '/newsletter/great-inbox-reset-for-founders',
-      label: 'The great inbox reset',
-    },
-  },
-  {
     slug: 'raycast',
     name: 'Raycast',
     href: 'https://www.raycast.com',
