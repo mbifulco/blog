@@ -1,5 +1,6 @@
 import type { NextPage } from 'next';
 import type { Tool } from '../data/tools';
+import { useEffect, useRef } from 'react';
 import posthog from 'posthog-js';
 
 import { Heading } from '@components/Heading';
@@ -13,24 +14,6 @@ import { featuredToolSlug, toolCategories, tools } from '../data/tools';
 
 type ToolLinkPlacement = 'image' | 'title' | 'cta';
 
-const trackClick = (tool: Tool, placement: ToolLinkPlacement) => () => {
-  posthog.capture('tool_link_clicked', {
-    tool: tool.slug,
-    href: tool.href,
-    placement,
-    is_affiliate: tool.affiliate,
-  });
-};
-
-/** Props for every outbound link to a tool: its picture, title, and button */
-const outboundProps = (tool: Tool, placement: ToolLinkPlacement) => ({
-  href: tool.href,
-  target: '_blank',
-  // see: https://developers.google.com/search/docs/essentials/spam-policies#link-spam
-  rel: tool.affiliate ? 'sponsored noopener' : 'noopener',
-  onClick: trackClick(tool, placement),
-});
-
 /**
  * lead: the featured tool, printed large beside its copy.
  * wide: the same side-by-side row at section scale, for a tool alone on a row.
@@ -38,18 +21,77 @@ const outboundProps = (tool: Tool, placement: ToolLinkPlacement) => ({
  */
 type ToolLayout = 'lead' | 'wide' | 'card';
 
-type ToolEntryProps = { tool: Tool; layout?: ToolLayout; pink?: boolean };
+/** Where a tool sits on the page; sent with every analytics event */
+type ToolSlot = {
+  /** Section heading, or "lead" for the featured tool */
+  section: string;
+  /** 1-based reading order across the whole page */
+  position: number;
+  layout: ToolLayout;
+};
 
-const ToolVisual: React.FC<ToolEntryProps> = ({
-  tool,
-  layout = 'card',
-  pink = false,
-}) => {
+const eventProps = (tool: Tool, slot: ToolSlot) => ({
+  tool: tool.slug,
+  is_affiliate: tool.affiliate,
+  ...slot,
+});
+
+/** Props for every outbound link to a tool: its picture, title, and button */
+const outboundProps = (
+  tool: Tool,
+  slot: ToolSlot,
+  placement: ToolLinkPlacement
+) => ({
+  href: tool.href,
+  target: '_blank',
+  // see: https://developers.google.com/search/docs/essentials/spam-policies#link-spam
+  rel: tool.affiliate ? 'sponsored noopener' : 'noopener',
+  onClick: () => {
+    posthog.capture('tool_link_clicked', {
+      ...eventProps(tool, slot),
+      href: tool.href,
+      placement,
+      cta_label: tool.cta,
+    });
+  },
+});
+
+/** Reports `tool_viewed` the first time half of the tool's entry is on screen */
+const useToolViewed = (tool: Tool, slot: ToolSlot) => {
+  const ref = useRef<HTMLElement>(null);
+  const { section, position, layout } = slot;
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        posthog.capture(
+          'tool_viewed',
+          eventProps(tool, { section, position, layout })
+        );
+        observer.disconnect();
+      },
+      { threshold: 0.5 }
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [tool, section, position, layout]);
+
+  return ref;
+};
+
+type ToolEntryProps = { tool: Tool; slot: ToolSlot; pink?: boolean };
+
+const ToolVisual: React.FC<ToolEntryProps> = ({ tool, slot, pink = false }) => {
+  const { layout } = slot;
   const lead = layout === 'lead';
   if (tool.imagePublicId) {
     return (
       <Link
-        {...outboundProps(tool, 'image')}
+        {...outboundProps(tool, slot, 'image')}
         className="riso-plate mb-3 mr-3"
         aria-hidden
         tabIndex={-1}
@@ -76,7 +118,7 @@ const ToolVisual: React.FC<ToolEntryProps> = ({
   // No picture yet: a solid ink tile with the tool's name, like a zine insert
   return (
     <Link
-      {...outboundProps(tool, 'image')}
+      {...outboundProps(tool, slot, 'image')}
       className={clsxm(
         'text-on-fill relative mb-3 mr-3 flex aspect-[1200/630] items-end overflow-hidden p-5 no-underline transition-colors duration-300 sm:p-6',
         pink
@@ -97,16 +139,15 @@ const ToolVisual: React.FC<ToolEntryProps> = ({
   );
 };
 
-const ToolEntry: React.FC<ToolEntryProps> = ({
-  tool,
-  layout = 'card',
-  pink = false,
-}) => {
+const ToolEntry: React.FC<ToolEntryProps> = ({ tool, slot, pink = false }) => {
+  const { layout } = slot;
+  const ref = useToolViewed(tool, slot);
   const lead = layout === 'lead';
   const TitleTag = lead ? 'h2' : 'h3';
 
   return (
     <article
+      ref={ref}
       id={tool.slug}
       className={clsxm(
         'scroll-mt-8',
@@ -119,7 +160,7 @@ const ToolEntry: React.FC<ToolEntryProps> = ({
         layout === 'card' && 'row-span-5 grid min-w-0 grid-rows-subgrid gap-y-3'
       )}
     >
-      <ToolVisual tool={tool} layout={layout} pink={pink} />
+      <ToolVisual tool={tool} slot={slot} pink={pink} />
 
       <div
         className={
@@ -135,7 +176,7 @@ const ToolEntry: React.FC<ToolEntryProps> = ({
           )}
         >
           <Link
-            {...outboundProps(tool, 'title')}
+            {...outboundProps(tool, slot, 'title')}
             className="text-riso-blue hover:text-riso-pink hover:no-underline"
           >
             {tool.name}
@@ -152,7 +193,7 @@ const ToolEntry: React.FC<ToolEntryProps> = ({
         </div>
 
         <Link
-          {...outboundProps(tool, 'cta')}
+          {...outboundProps(tool, slot, 'cta')}
           className={clsxm(
             'mt-1 inline-flex min-h-11 items-center justify-self-start border-2 px-4 py-2 font-futura text-[0.8rem] font-bold uppercase tracking-[0.1em] no-underline transition-colors hover:no-underline',
             // One solid button per page, on the lead; the cards stay quieter
@@ -171,7 +212,17 @@ const ToolEntry: React.FC<ToolEntryProps> = ({
         {tool.readMore && (
           <p className="text-ink-muted m-0 font-futura text-sm font-bold">
             I wrote about it:{' '}
-            <Link href={tool.readMore.href}>{tool.readMore.label}</Link>
+            <Link
+              href={tool.readMore.href}
+              onClick={() => {
+                posthog.capture('tool_read_more_clicked', {
+                  ...eventProps(tool, slot),
+                  href: tool.readMore?.href,
+                });
+              }}
+            >
+              {tool.readMore.label}
+            </Link>
           </p>
         )}
       </div>
@@ -192,6 +243,9 @@ const ToolsPage: NextPage = () => {
       ),
     }))
     .filter((section) => section.tools.length > 0);
+
+  const readingOrder = [featured, ...sections.flatMap((s) => s.tools)];
+  const positionOf = (tool: Tool) => readingOrder.indexOf(tool) + 1;
 
   // Alternate the two inks across every tile on the page, not per section
   let tileCount = 0;
@@ -225,7 +279,12 @@ const ToolsPage: NextPage = () => {
           </p>
         </header>
 
-        {featured && <ToolEntry tool={featured} layout="lead" />}
+        {featured && (
+          <ToolEntry
+            tool={featured}
+            slot={{ section: 'lead', position: 1, layout: 'lead' }}
+          />
+        )}
 
         {sections.map((section) => (
           <section key={section.category} className="flex flex-col gap-8">
@@ -244,7 +303,11 @@ const ToolsPage: NextPage = () => {
                 <ToolEntry
                   key={tool.slug}
                   tool={tool}
-                  layout={section.tools.length === 1 ? 'wide' : 'card'}
+                  slot={{
+                    section: section.category,
+                    position: positionOf(tool),
+                    layout: section.tools.length === 1 ? 'wide' : 'card',
+                  }}
                   pink={!tool.imagePublicId ? tileCount++ % 2 === 1 : undefined}
                 />
               ))}
