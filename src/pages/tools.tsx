@@ -30,11 +30,21 @@ const outboundProps = (tool: Tool, placement: ToolLinkPlacement) => ({
   onClick: trackClick(tool, placement),
 });
 
-const ToolVisual: React.FC<{ tool: Tool; lead?: boolean; pink?: boolean }> = ({
+/**
+ * lead: the featured tool, printed large beside its copy.
+ * wide: the same side-by-side row at section scale, for a tool alone on a row.
+ * card: picture over copy, in a grid.
+ */
+type ToolLayout = 'lead' | 'wide' | 'card';
+
+type ToolEntryProps = { tool: Tool; layout?: ToolLayout; pink?: boolean };
+
+const ToolVisual: React.FC<ToolEntryProps> = ({
   tool,
-  lead = false,
+  layout = 'card',
   pink = false,
 }) => {
+  const lead = layout === 'lead';
   if (tool.imagePublicId) {
     return (
       <Link
@@ -53,9 +63,9 @@ const ToolVisual: React.FC<{ tool: Tool; lead?: boolean; pink?: boolean }> = ({
           loading={lead ? 'eager' : 'lazy'}
           priority={lead}
           sizes={
-            lead
-              ? '(max-width: 768px) 100vw, 640px'
-              : '(max-width: 640px) 100vw, 540px'
+            layout === 'card'
+              ? '(max-width: 640px) 100vw, 540px'
+              : '(max-width: 768px) 100vw, 640px'
           }
         />
       </Link>
@@ -86,11 +96,12 @@ const ToolVisual: React.FC<{ tool: Tool; lead?: boolean; pink?: boolean }> = ({
   );
 };
 
-const ToolEntry: React.FC<{ tool: Tool; lead?: boolean; pink?: boolean }> = ({
+const ToolEntry: React.FC<ToolEntryProps> = ({
   tool,
-  lead = false,
+  layout = 'card',
   pink = false,
 }) => {
+  const lead = layout === 'lead';
   const TitleTag = lead ? 'h2' : 'h3';
 
   return (
@@ -98,12 +109,14 @@ const ToolEntry: React.FC<{ tool: Tool; lead?: boolean; pink?: boolean }> = ({
       id={tool.slug}
       className={clsxm(
         'scroll-mt-8',
-        lead
-          ? 'grid items-center gap-x-12 gap-y-6 md:grid-cols-[1.35fr_1fr]'
-          : 'flex min-w-0 flex-col gap-4'
+        layout === 'lead' &&
+          'grid items-center gap-x-12 gap-y-6 md:grid-cols-[1.35fr_1fr]',
+        layout === 'wide' &&
+          'grid items-center gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-[1fr_1.35fr]',
+        layout === 'card' && 'flex min-w-0 flex-col gap-4'
       )}
     >
-      <ToolVisual tool={tool} lead={lead} pink={pink} />
+      <ToolVisual tool={tool} layout={layout} pink={pink} />
 
       <div className="flex flex-col items-start gap-3">
         <TitleTag
@@ -155,6 +168,12 @@ const ToolEntry: React.FC<{ tool: Tool; lead?: boolean; pink?: boolean }> = ({
   );
 };
 
+/**
+ * Three columns only when that fills the rows; two or four tools sit two-up
+ * so no tool is left alone on a row.
+ */
+const threeUp = (count: number) => count % 3 === 0 || count > 4;
+
 const ToolsPage: NextPage = () => {
   const featured = tools.find((tool) => tool.slug === featuredToolSlug);
   const sections = toolCategories
@@ -198,18 +217,25 @@ const ToolsPage: NextPage = () => {
           </p>
         </header>
 
-        {featured && <ToolEntry tool={featured} lead />}
+        {featured && <ToolEntry tool={featured} layout="lead" />}
 
         {sections.map((section) => (
           <section key={section.category} className="flex flex-col gap-8">
             <h2 className="border-riso-blue text-riso-blue m-0 border-b-2 pb-2 font-futura text-3xl font-bold tracking-[-0.01em]">
               {section.category}
             </h2>
-            <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+              className={clsxm(
+                'grid gap-x-8 gap-y-12',
+                section.tools.length > 1 && 'sm:grid-cols-2',
+                threeUp(section.tools.length) && 'lg:grid-cols-3'
+              )}
+            >
               {section.tools.map((tool) => (
                 <ToolEntry
                   key={tool.slug}
                   tool={tool}
+                  layout={section.tools.length === 1 ? 'wide' : 'card'}
                   pink={!tool.imagePublicId ? tileCount++ % 2 === 1 : undefined}
                 />
               ))}
