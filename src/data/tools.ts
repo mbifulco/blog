@@ -119,7 +119,7 @@ export const tools: Tool[] = [
   {
     slug: 'wisprflow',
     name: 'WisprFlow',
-    href: 'https://ref.wisprflow.ai/mike-bifulco',
+    href: 'https://wisprflow.ai/r?MIKE25496',
     affiliate: true,
     category: 'Stay in flow',
     description:
