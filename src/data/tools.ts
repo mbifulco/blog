@@ -68,6 +68,8 @@ export const tools: Tool[] = [
     description:
       "Simple, privacy-first web analytics on a single page. I switched this site from Google Analytics to Fathom back in 2020 and haven't missed the clutter.",
     cta: 'Try Fathom',
+    imagePublicId: 'tools/fathom',
+    imageAlt: 'The Fathom Analytics homepage',
     readMore: {
       href: '/posts/why-fathom-analytics',
       label: 'Why I switched to Fathom',
@@ -114,6 +116,8 @@ export const tools: Tool[] = [
     description:
       'Voice-to-text for your Mac that understands code-speak surprisingly well. I use it constantly for notes to myself, rough designs, and messages to teammates.',
     cta: 'Try WisprFlow',
+    imagePublicId: 'tools/wisprflow',
+    imageAlt: 'The Wispr Flow homepage',
     readMore: {
       href: '/newsletter/developer-product-engineer-tech-stack-2026',
       label: 'My 2026 developer tech stack',
@@ -128,6 +132,8 @@ export const tools: Tool[] = [
     description:
       'A replacement for Spotlight on macOS that is much more than a launcher. I use it for translations, looking up Tailwind classes, finding icons, and dozens of small utilities every day.',
     cta: 'Get Raycast',
+    imagePublicId: 'tools/raycast',
+    imageAlt: 'The Raycast homepage',
     readMore: {
       href: '/newsletter/developer-product-engineer-tech-stack-2026',
       label: 'My 2026 developer tech stack',
@@ -142,6 +148,8 @@ export const tools: Tool[] = [
     description:
       "The backbone of planning for my team. It's where our shared understanding of the work lives, for the humans and for the AI tools we point at it.",
     cta: 'Try Linear',
+    imagePublicId: 'tools/linear',
+    imageAlt: 'The Linear homepage',
     readMore: {
       href: '/newsletter/developer-product-engineer-tech-stack-2026',
       label: 'My 2026 developer tech stack',
@@ -172,6 +180,8 @@ export const tools: Tool[] = [
     description:
       "Edit audio and video like a text document. Delete a sentence from the transcript and it's gone from the recording, ums and uhhs included.",
     cta: 'Try Descript',
+    imagePublicId: 'tools/descript',
+    imageAlt: 'The Descript homepage',
     readMore: {
       href: '/newsletter/take-my-money-tools-i-pay-for',
       label: 'Tools I pay for, and why',
@@ -186,6 +196,8 @@ export const tools: Tool[] = [
     description:
       'Remote recording for podcasts and video interviews. Everyone is recorded locally, so a shaky connection never ruins the take.',
     cta: 'Try Riverside',
+    imagePublicId: 'tools/riverside',
+    imageAlt: 'The Riverside homepage',
   },
   {
     slug: 'backblaze',
@@ -196,6 +208,8 @@ export const tools: Tool[] = [
     description:
       "Set-it-and-forget-it cloud backup for your computer. Two is one, and one is none: this is my off-site copy, and it's well worth the price for peace of mind.",
     cta: 'Back up your computer',
+    imagePublicId: 'tools/backblaze',
+    imageAlt: 'The Backblaze computer backup page',
     readMore: {
       href: '/newsletter/take-my-money-tools-i-pay-for',
       label: 'Tools I pay for, and why',
