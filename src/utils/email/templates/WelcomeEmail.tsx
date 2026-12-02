@@ -9,68 +9,65 @@ type WelcomeEmailProps = {
 export const WelcomeEmail = ({ firstName }: WelcomeEmailProps) => {
   return (
     <EmailLayout
-      preview="🧋 Let's build things that matter"
+      preview="One small idea every Tuesday for people who build products."
       firstName={firstName}
     >
       <Row>
         <Column>
           <Text style={paragraph}>
-            Thanks for trusting me with a spot in your inbox-I&apos;m thrilled
-            to have you here!
+            Thanks for trusting me with a spot in your inbox. I&apos;m glad
+            you&apos;re here.
           </Text>
           <Text style={paragraph}>Here&apos;s what you can expect:</Text>
 
           <ol style={{ paddingLeft: 20 }}>
             <li style={paragraph}>
-              <b>One Tiny idea:</b> In each dispatch, I&apos;ll share a simple,
+              <b>One tiny idea:</b> Every Tuesday, I&apos;ll send you one small,
               actionable idea to help you design and build better products.
             </li>
             <li style={paragraph}>
-              <b>Straight Talk:</b> I keep things honest and practical, based on
-              my experience as founder of a Y Combinator Startup, and working at
-              companies like Google, Stripe, and Microsoft.
+              <b>Straight talk:</b> I keep things honest and practical, based on
+              my experience as a founder of a Y Combinator startup and working
+              at companies like Google, Stripe, and Microsoft.
             </li>
           </ol>
 
           <Text style={paragraph}>
-            To make sure you don&apos;t miss out, add{' '}
-            <Link href="mailto:hello@mikebifulco.com" className="text-pink-600">
-              hello@mikebifulco.com
-            </Link>{' '}
-            to your contacts. And if Tiny Improvements isn&apos;t your thing,
-            you can unsubscribe anytime - no hard feelings.
-          </Text>
-
-          <Text style={paragraph}>
-            <b>Become a paid subscriber</b> <br />
-            Consider becoming a{' '}
-            <Link
-              href="https://patreon.com/tinyimprovements?utm_medium=email&utm_source=newsletter&utm_campaign=welcome_email&utm_content=patreon_support"
-              className="text-pink-600"
-            >
-              paid subscriber on Patreon
-            </Link>
-            . Your support helps me continue sharing my experience and knowledge
-            with aspiring founders and indiehackers like you!
+            <b>One favor</b> <br />
+            Hit reply and tell me what you&apos;re building. I read every reply,
+            and it helps future issues land in your inbox instead of your spam
+            folder.
           </Text>
 
           <Text style={paragraph}>
             <b>Tools I love</b> <br />
-            Curious what I use to build products and write this newsletter? I
-            keep a list of{' '}
+            Everything I use to build products and write this newsletter is on
+            one page:{' '}
             <Link
               href="https://mikebifulco.com/tools?utm_medium=email&utm_source=newsletter&utm_campaign=welcome_email&utm_content=tools_i_love"
               className="text-pink-600"
             >
-              my favorite tools
+              the tools I love
             </Link>
-            . Some of the links there are affiliate links, which help support
-            Tiny Improvements at no extra cost to you.
+            , starting with Descript, which lets me edit audio and video like a
+            text document.
           </Text>
 
           <Text style={paragraph}>
-            Thanks again for joining Tiny Improvements. I can&apos;t wait to see
-            what you build!
+            <b>New here?</b> <br />
+            Start with{' '}
+            <Link
+              href="https://mikebifulco.com/series/the-operator-problem?utm_medium=email&utm_source=newsletter&utm_campaign=welcome_email&utm_content=operator_problem"
+              className="text-pink-600"
+            >
+              The Operator Problem
+            </Link>
+            , a four-part series on what startups face after the MVP.
+          </Text>
+
+          <Text style={paragraph}>
+            Every issue has an unsubscribe link at the bottom, no hard feelings.
+            I can&apos;t wait to see what you build.
           </Text>
 
           <Text style={paragraph}>
@@ -85,9 +82,9 @@ export const WelcomeEmail = ({ firstName }: WelcomeEmailProps) => {
           <Button
             style={button}
             className="mx-auto w-fit"
-            href="https://mikebifulco.com/newsletter"
+            href="https://mikebifulco.com/tools?utm_medium=email&utm_source=newsletter&utm_campaign=welcome_email&utm_content=tools_button"
           >
-            Read the latest dispatch
+            See the tools I love
           </Button>
         </Column>
       </Row>
