@@ -43,9 +43,6 @@ export type Tool = {
 /** The tool printed large at the top of the page */
 export const featuredToolSlug = 'descript';
 
-/** The short list under the intro, for readers who won't scroll */
-export const startHereSlugs = ['posthog', 'fathom', 'descript'];
-
 export const tools: Tool[] = [
   {
     slug: 'posthog',
