@@ -15,6 +15,15 @@ type UseNewsletterModalTriggerProps = {
 // email, so most of its readers have just subscribed.
 const DO_NOT_SHOW_ON_PATHS = ['/subscribe', '/newsletter', '/tools'];
 
+// These pages have their own call to action; the announcement bar and the
+// floating subscribe button stay off them so they don't compete with it.
+const NO_NEWSLETTER_PROMPTS_ON_PATHS = ['/tools'];
+
+export const useHideNewsletterPrompts = () => {
+  const pathname = usePathname();
+  return !!pathname && NO_NEWSLETTER_PROMPTS_ON_PATHS.includes(pathname);
+};
+
 const wasDismissedRecently = () => {
   try {
     const dismissedAt = Number(localStorage.getItem(MODAL_DISMISSED_AT_KEY));

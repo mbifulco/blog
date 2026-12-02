@@ -1,5 +1,8 @@
 import { useEffect } from 'react';
-import { useNewsletterModalTrigger } from '@hooks/useNewsletterModalTrigger';
+import {
+  useHideNewsletterPrompts,
+  useNewsletterModalTrigger,
+} from '@hooks/useNewsletterModalTrigger';
 import { usePostHog } from 'posthog-js/react';
 
 import { SubscriptionForm } from '@components/SubscriptionForm';
@@ -15,6 +18,7 @@ import SubscriberCount from './SubscriberCount';
 const NewsletterModal = () => {
   const posthog = usePostHog();
   const { isOpen, openedBy, open, dismiss } = useNewsletterModalTrigger();
+  const hideFab = useHideNewsletterPrompts();
 
   useEffect(() => {
     if (openedBy) {
@@ -59,7 +63,7 @@ const NewsletterModal = () => {
         </DialogContent>
       </Dialog>
 
-      {!isOpen && (
+      {!isOpen && !hideFab && (
         <button
           onClick={() => {
             open('fab');
