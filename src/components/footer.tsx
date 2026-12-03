@@ -30,7 +30,12 @@ type FooterLinkItem = {
   onClick?: () => void;
 };
 
-type FooterGroup = { heading: string; links: FooterLinkItem[] };
+type FooterGroup = {
+  /** Reported as `group` with each click, so it outlives heading rewrites */
+  key: string;
+  heading: string;
+  links: FooterLinkItem[];
+};
 
 const trackSocialClick = (platform: string, url: string) =>
   posthog.capture('social_link_clicked', { platform, url });
@@ -51,6 +56,7 @@ const social = (
 
 const groups: FooterGroup[] = [
   {
+    key: 'read',
     heading: 'Read',
     links: [
       { label: 'Newsletter', href: '/newsletter' },
@@ -60,6 +66,7 @@ const groups: FooterGroup[] = [
     ],
   },
   {
+    key: 'site',
     heading: 'Site',
     links: [
       { label: 'About', href: '/about' },
@@ -74,7 +81,8 @@ const groups: FooterGroup[] = [
     ],
   },
   {
-    heading: 'Elsewhere',
+    key: 'elsewhere',
+    heading: 'Find me online',
     links: [
       social(
         'bluesky',
@@ -190,15 +198,12 @@ const Footer = () => {
           </div>
 
           {groups.map((group) => (
-            <nav key={group.heading} aria-label={group.heading}>
+            <nav key={group.key} aria-label={group.heading}>
               <h2 className={headingClass}>{group.heading}</h2>
               <ul className="m-0 list-none p-0">
                 {group.links.map((item) => (
                   <li key={item.href} className="m-0">
-                    <FooterLink
-                      item={item}
-                      group={group.heading.toLowerCase()}
-                    />
+                    <FooterLink item={item} group={group.key} />
                   </li>
                 ))}
               </ul>
