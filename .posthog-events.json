@@ -1,12 +1,12 @@
 [
   {
     "event_name": "social_link_clicked",
-    "event_description": "User clicked an external social media link (Patreon, Bluesky, Threads, YouTube, GitHub, Mastodon, RSS)",
-    "file_path": "src/components/SocialLinks/SocialLinks.tsx"
+    "event_description": "User clicked a social profile or RSS link in the footer (Bluesky, YouTube, GitHub, Mastodon, Threads, Patreon, RSS)",
+    "file_path": "src/components/footer.tsx"
   },
   {
     "event_name": "sponsor_cta_clicked",
-    "event_description": "User clicked the sponsor CTA link to explore sponsorship opportunities",
+    "event_description": "User clicked a sponsor link to explore sponsorship opportunities (location: footer, newsletter_page, or integrity_page)",
     "file_path": "src/components/SponsorCTA/SponsorCTA.tsx"
   },
   {
@@ -63,5 +63,25 @@
     "event_name": "series_navigation_clicked",
     "event_description": "User navigated within a post series (content engagement depth)",
     "file_path": "src/components/Series/SeriesNavigation.tsx"
+  },
+  {
+    "event_name": "footer_link_clicked",
+    "event_description": "User clicked any link in the site footer (label, href, and group: about, read, site, or elsewhere)",
+    "file_path": "src/components/footer.tsx"
+  },
+  {
+    "event_name": "tool_viewed",
+    "event_description": "A tool entry on /tools scrolled at least half into view (tool, section, position, layout, is_affiliate)",
+    "file_path": "src/pages/tools.tsx"
+  },
+  {
+    "event_name": "tool_link_clicked",
+    "event_description": "User clicked an outbound link to a tool on /tools (placement: image, title, or cta; plus section, position, layout, cta_label)",
+    "file_path": "src/pages/tools.tsx"
+  },
+  {
+    "event_name": "tool_read_more_clicked",
+    "event_description": "User followed an \"I wrote about it\" link from a tool entry on /tools",
+    "file_path": "src/pages/tools.tsx"
   }
 ]

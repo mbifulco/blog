@@ -11,7 +11,7 @@
   "scripts": {
     "analyze": "ANALYZE=true next build",
     "analyze:new": "next experimental-analyze",
-    "prebuild": "npx tsx scripts/prebuild.ts",
+    "prebuild": "npx tsx scripts/generate-related-posts.ts",
     "dev:prebuild": "pnpm run prebuild",
     "build": "next build",
     "postbuild": "npx tsx scripts/postbuild.ts",
