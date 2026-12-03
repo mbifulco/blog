@@ -2,11 +2,14 @@ import posthog from 'posthog-js';
 
 import Link from '@components/Link';
 
-const SponsorCTA = () => {
+type SponsorCTAProps = {
+  /** Where this CTA sits, reported with the click event */
+  location: string;
+};
+
+const SponsorCTA = ({ location }: SponsorCTAProps) => {
   const handleSponsorClick = () => {
-    posthog.capture('sponsor_cta_clicked', {
-      location: 'newsletter_page',
-    });
+    posthog.capture('sponsor_cta_clicked', { location });
   };
 
   return (

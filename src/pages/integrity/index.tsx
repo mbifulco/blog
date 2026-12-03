@@ -130,7 +130,7 @@ const Shop: NextPage = () => (
               If you made it this far, and our values align, I&apos;d love to
               work with you.
             </p>
-            <SponsorCTA />
+            <SponsorCTA location="integrity_page" />
           </article>
         </article>
 

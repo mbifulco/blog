@@ -93,7 +93,7 @@ const NewsletterPage: React.FC<NewsletterPageProps> = ({
       </div>
       <div className="mx-auto flex max-w-2xl flex-col gap-2">
         <SubscriptionForm />
-        <SponsorCTA />
+        <SponsorCTA location="newsletter_page" />
       </div>
 
       <Heading as="h2" className="text-ink mb-4 mt-10 text-xl" id="latest">
