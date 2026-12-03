@@ -1,34 +1,52 @@
+import type { Icon } from '@components/icons';
 import { useRouter } from 'next/router';
 import posthog from 'posthog-js';
 
-import { GooseWalker } from '@components/GooseMark';
+import { GooseNeck, GooseWalker } from '@components/GooseMark';
+import {
+  BlueskyIcon,
+  GitHubIcon,
+  MastodonIcon,
+  PatreonIcon,
+  RssIcon,
+  ThreadsIcon,
+  YouTubeIcon,
+} from '@components/icons';
 import Link from '@components/Link';
-import { topics } from '@components/Navbar/Navbar';
 import { PreferredSource } from '@components/PreferredSource';
+import { trackSponsorClick } from '@components/SponsorCTA/SponsorCTA';
+import { topicLinks } from '@data/topicLinks';
+import clsxm from '@utils/clsxm';
 import config from '../config';
 
 type FooterLinkItem = {
   label: string;
   href: string;
-  /** Opens in a new tab; `rel` adds to the default `noopener noreferrer` */
+  icon?: Icon;
+  /** Opens in a new tab */
   external?: boolean;
-  rel?: string;
+  /** A profile of Mike's, marked `rel="me"` */
+  me?: boolean;
   onClick?: () => void;
 };
 
 type FooterGroup = { heading: string; links: FooterLinkItem[] };
 
+const trackSocialClick = (platform: string, url: string) =>
+  posthog.capture('social_link_clicked', { platform, url });
+
 const social = (
   platform: string,
   label: string,
-  href: string
+  href: string,
+  icon: Icon
 ): FooterLinkItem => ({
   label,
   href,
+  icon,
   external: true,
-  rel: 'me',
-  onClick: () =>
-    posthog.capture('social_link_clicked', { platform, url: href }),
+  me: true,
+  onClick: () => trackSocialClick(platform, href),
 });
 
 const groups: FooterGroup[] = [
@@ -37,7 +55,7 @@ const groups: FooterGroup[] = [
     links: [
       { label: 'Newsletter', href: '/newsletter' },
       { label: 'Podcast', href: '/podcast' },
-      ...topics.map((topic) => ({ label: topic.title, href: topic.href })),
+      ...topicLinks.map((topic) => ({ label: topic.title, href: topic.href })),
       { label: 'All topics', href: '/topics' },
     ],
   },
@@ -50,8 +68,7 @@ const groups: FooterGroup[] = [
         label: 'Sponsor the newsletter',
         href: '/sponsor',
         external: true,
-        onClick: () =>
-          posthog.capture('sponsor_cta_clicked', { location: 'footer' }),
+        onClick: () => trackSponsorClick('footer'),
       },
       { label: 'Sponsorships & Transparency', href: '/integrity' },
     ],
@@ -59,19 +76,50 @@ const groups: FooterGroup[] = [
   {
     heading: 'Elsewhere',
     links: [
-      social('bluesky', 'Bluesky', 'https://bsky.app/profile/mikebifulco.com'),
-      social('youtube', 'YouTube', 'https://www.youtube.com/c/MikeBifulco'),
-      social('github', 'GitHub', 'https://github.com/mbifulco'),
-      social('mastodon', 'Mastodon', 'https://hachyderm.io/@irreverentmike'),
-      social('threads', 'Threads', 'https://threads.net/@irreverentmike'),
-      social('patreon', 'Patreon', 'https://patreon.com/tinyimprovements'),
-      { label: 'RSS', href: '/rss.xml', external: true },
+      social(
+        'bluesky',
+        'Bluesky',
+        'https://bsky.app/profile/mikebifulco.com',
+        BlueskyIcon
+      ),
+      social(
+        'youtube',
+        'YouTube',
+        'https://www.youtube.com/c/MikeBifulco',
+        YouTubeIcon
+      ),
+      social('github', 'GitHub', 'https://github.com/mbifulco', GitHubIcon),
+      social(
+        'mastodon',
+        'Mastodon',
+        'https://hachyderm.io/@irreverentmike',
+        MastodonIcon
+      ),
+      social(
+        'threads',
+        'Threads',
+        'https://threads.net/@irreverentmike',
+        ThreadsIcon
+      ),
+      social(
+        'patreon',
+        'Patreon',
+        'https://patreon.com/tinyimprovements',
+        PatreonIcon
+      ),
+      {
+        label: 'RSS',
+        href: '/rss.xml',
+        icon: RssIcon,
+        external: true,
+        onClick: () => trackSocialClick('rss', '/rss.xml'),
+      },
     ],
   },
 ];
 
 const linkClass =
-  'text-riso-blue hover:text-riso-pink inline-block py-1 font-futura font-bold';
+  'text-riso-blue hover:text-riso-pink inline-flex items-center gap-2 py-1.5 font-futura font-bold';
 
 const FooterLink: React.FC<{
   item: FooterLinkItem;
@@ -79,11 +127,11 @@ const FooterLink: React.FC<{
   className?: string;
 }> = ({ item, group, className = linkClass }) => (
   <Link
-    className={className}
+    className={clsxm(className, item.icon && 'hover:no-underline')}
     href={item.href}
     {...(item.external && {
       target: '_blank',
-      rel: ['noopener noreferrer', item.rel].filter(Boolean).join(' '),
+      rel: item.me ? 'me noopener noreferrer' : 'noopener noreferrer',
     })}
     onClick={() => {
       posthog.capture('footer_link_clicked', {
@@ -94,6 +142,7 @@ const FooterLink: React.FC<{
       item.onClick?.();
     }}
   >
+    {item.icon && <item.icon className="h-4 w-4 shrink-0" />}
     {item.label}
   </Link>
 );
@@ -119,14 +168,15 @@ const Footer = () => {
               >
                 {config.employer.name}
               </Link>
-              . I write 💌 Tiny Improvements, a weekly newsletter for product
-              builders: a single, tiny idea to help you build better products.
+              . I write {config.newsletter.title}, a weekly newsletter for
+              product builders: a single, tiny idea to help you build better
+              products.
             </p>
             <FooterLink
               group="about"
               className="border-pink-fill bg-pink-fill text-on-fill hover:border-blue-fill hover:bg-blue-fill hover:text-on-fill focus-visible:border-blue-fill focus-visible:bg-blue-fill inline-flex min-h-11 items-center border-2 px-4 py-2 font-futura text-[0.8rem] font-bold uppercase tracking-[0.1em] no-underline transition-colors hover:no-underline"
               item={{
-                label: 'Subscribe to 💌 Tiny Improvements',
+                label: `Subscribe to ${config.newsletter.title}`,
                 href: '/subscribe',
               }}
             />
@@ -156,9 +206,15 @@ const Footer = () => {
           ))}
         </div>
 
-        <div className="border-riso-blue/30 text-ink-muted mt-10 flex flex-col gap-x-6 gap-y-2 border-t pt-6 text-xs md:flex-row md:flex-wrap md:items-center">
+        <div className="border-riso-blue/30 text-ink-muted relative mt-10 flex flex-col gap-x-6 gap-y-2 border-t pt-6 text-xs md:flex-row md:flex-wrap md:items-center">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute bottom-full right-2 sm:right-6"
+          >
+            <GooseNeck className="h-12 w-auto sm:h-14" />
+          </span>
           <span>© 2019–{new Date().getFullYear()} Mike Bifulco</span>
-          <span id="disclaimer">
+          <span id="disclaimer" className="font-serif">
             Opinions here are my own, not {config.employer.name}&apos;s.
           </span>
           <span>
