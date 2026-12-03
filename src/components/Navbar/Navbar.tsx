@@ -19,7 +19,7 @@ import {
 } from '@components/ui/tooltip';
 import clsxm from '@utils/clsxm';
 
-const topics = [
+export const topics = [
   {
     title: 'React & JavaScript',
     href: '/topics/react-development',

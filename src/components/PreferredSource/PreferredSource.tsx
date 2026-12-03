@@ -68,13 +68,10 @@ const PreferredSource = () => {
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleClick}
-        className="border-riso-blue bg-stock text-ink hover:border-riso-pink hover:text-riso-pink inline-flex w-fit items-center gap-2 border-2 px-3 py-1.5 text-sm no-underline transition-colors duration-200"
+        className="inline-flex w-fit items-center gap-1.5"
       >
         <GoogleIcon />
-        <span>
-          Make <span className="font-bold">{SITE_DOMAIN}</span> a preferred
-          source
-        </span>
+        <span>Make {SITE_DOMAIN} a preferred source on Google</span>
       </Link>
     </>
   );
