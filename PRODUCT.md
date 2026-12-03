@@ -17,7 +17,7 @@ mikebifulco.com is Mike Bifulco's personal publishing home: technical articles, 
 
 ## Positioning
 
-Written by a practicing founder and CTO (co-founder & CTO at Craftwork, Y Combinator alum, ex-Googler) with a design and development background. Pieces are grounded in shipping real products, not in commentary.
+Written by a practicing builder and developer advocate (startup founder, Y Combinator alum, ex-Googler) with a design and development background. Pieces are grounded in shipping real products, not in commentary.
 
 ## Operating Context
 

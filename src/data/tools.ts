@@ -52,7 +52,7 @@ export const tools: Tool[] = [
     affiliate: false,
     category: 'Build better products',
     description:
-      'PostHog is how I tracked down a bug that was quietly eating dozens of newsletter signups a week for six months. It runs the analytics on this site and at Craftwork, with session replay, feature flags, and A/B tests in the same place.',
+      'PostHog is how I tracked down a bug that was quietly eating dozens of newsletter signups a week for six months. It runs the analytics on this site, with session replay, feature flags, and A/B tests in the same place.',
     bestFor:
       'product teams who want analytics, session replay, and experiments in one tool',
     cta: 'Try PostHog free',
