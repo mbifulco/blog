@@ -168,17 +168,21 @@ const Footer = () => {
           <div className="col-span-2 flex flex-col items-start gap-3 md:col-span-1">
             <h2 className={headingClass}>Mike Bifulco</h2>
             <p className="m-0 max-w-[40ch] text-pretty font-serif text-base leading-relaxed">
-              I&apos;m a {config.employer.role} at{' '}
-              <Link
-                href={config.employer.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {config.employer.name}
-              </Link>
-              . I write {config.newsletter.title}, a weekly newsletter for
-              product builders: a single, tiny idea to help you build better
-              products.
+              I&apos;m a {config.employer.role.toLowerCase()} at{' '}
+              {config.employer.name ? (
+                <Link
+                  href={config.employer.url ?? ''}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {config.employer.name}
+                </Link>
+              ) : (
+                <em>{config.employer.teaser.toLowerCase()}&hellip;</em>
+              )}
+              {config.employer.name && '.'} I write {config.newsletter.title}, a
+              weekly newsletter for product builders: a single, tiny idea to
+              help you build better products.
             </p>
             <FooterLink
               group="about"
@@ -220,7 +224,8 @@ const Footer = () => {
           </span>
           <span>© 2019–{new Date().getFullYear()} Mike Bifulco</span>
           <span id="disclaimer" className="font-serif">
-            Opinions here are my own, not {config.employer.name}&apos;s.
+            Opinions here are my own
+            {config.employer.name && `, not ${config.employer.name}'s`}.
           </span>
           <span>
             Source code on{' '}

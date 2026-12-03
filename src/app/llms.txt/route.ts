@@ -24,11 +24,11 @@ export async function GET() {
 
   const content = `# mikebifulco.com
 
-> Mike Bifulco's personal site featuring articles on React, Next.js, startup building, developer advocacy, and software engineering. Mike is a startup CTO, Y Combinator alum, and creator of the Tiny Improvements newsletter.
+> Mike Bifulco's personal site featuring articles on React, Next.js, startup building, developer advocacy, and software engineering. Mike is a developer advocate, startup founder, Y Combinator alum, and creator of the Tiny Improvements newsletter.
 
 ## About the Author
 
-Mike Bifulco is a software engineer, startup founder, and developer advocate. He has worked at Stripe, Google, and Microsoft, and is currently CTO at Craftwork. He is a Y Combinator alum (S21) and writes about building products, React/Next.js development, and startup life.
+Mike Bifulco is a software engineer, startup founder, and developer advocate. He has worked at Stripe, Google, and Microsoft, and co-founded Craftwork. He is a Y Combinator alum (S23) and writes about building products, React/Next.js development, and startup life.
 
 - [About Mike](${BASE_SITE_URL}/about): Full bio and background
 - [Work History](${BASE_SITE_URL}/work): Professional experience and projects

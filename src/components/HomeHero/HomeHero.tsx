@@ -46,20 +46,23 @@ const HomeHero: React.FC<HomeHeroProps> = ({ priorityImage }) => {
           />
           <p className="m-0 max-w-[60ch] text-pretty font-serif text-base leading-snug sm:text-lg">
             <span className="text-riso-blue font-futura font-bold">
-              {config.employer.role.charAt(0).toUpperCase() +
-                config.employer.role.slice(1)}{' '}
-              at{' '}
-              <Link
-                href={config.employer.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {config.employer.name}
-              </Link>
-              .
+              {config.employer.role} at{' '}
+              {config.employer.name ? (
+                <Link
+                  href={config.employer.url ?? ''}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {config.employer.name}
+                </Link>
+              ) : (
+                <span className="text-riso-pink">
+                  {config.employer.teaser.toLowerCase()}&hellip;
+                </span>
+              )}
+              {config.employer.name && '.'}
             </span>{' '}
-            Founder and product builder with a background in design and
-            development.
+            Founder with a background in design and development.
           </p>
         </div>
         <ul className="m-0 flex shrink-0 list-none gap-4 p-0 font-futura text-xs font-bold uppercase tracking-[0.1em]">

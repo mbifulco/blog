@@ -269,9 +269,9 @@ const ToolsPage: NextPage = () => {
             </span>
           </Heading>
           <p className="text-ink-muted m-0 max-w-[54ch] text-pretty font-serif text-xl leading-snug md:text-2xl">
-            These are the tools that stuck. I use them as co-founder and CTO at
-            Craftwork, and to write Tiny Improvements every week. Everything
-            here is something I use myself.
+            These are the tools that stuck. I use them to build products and to
+            write Tiny Improvements every week. Everything here is something I
+            use myself.
           </p>
           <p className="text-ink-muted m-0 font-futura text-sm font-bold">
             Some of these are affiliate links.{' '}
