@@ -6,7 +6,7 @@ const GooseWalker: React.FC = () => (
     aria-hidden
     className="pointer-events-none absolute bottom-full left-0 h-12 w-full overflow-hidden"
   >
-    <div className="goose-walker absolute bottom-0 left-0 w-20">
+    <div className="goose-walker absolute -bottom-0.5 left-0 w-20">
       <GooseMark
         variant="outline"
         frame="charge"
