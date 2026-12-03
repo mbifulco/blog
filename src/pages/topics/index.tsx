@@ -66,6 +66,11 @@ const TopicsPage: NextPage<TopicsPageProps> = ({ topics }) => {
             </Link>
           ))}
         </div>
+
+        <p className="text-ink-muted m-0 font-futura text-sm font-bold">
+          Looking for something more specific?{' '}
+          <Link href="/tags">Browse by tag</Link>
+        </p>
       </main>
       <div className="mt-12">
         <NewsletterSignup />
