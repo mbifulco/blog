@@ -131,3 +131,15 @@ describe('projectPath', () => {
     expect(projectPath('guithub')).toBe('/projects/guithub');
   });
 });
+
+describe('assertProjectFrontmatter kind', () => {
+  it('rejects an unknown kind', () => {
+    expect(() => assertProjectFrontmatter(doc({ kind: 'startup' }))).toThrow(
+      /guithub.*kind/
+    );
+  });
+
+  it('accepts a known kind', () => {
+    expect(() => assertProjectFrontmatter(doc({ kind: 'app' }))).not.toThrow();
+  });
+});

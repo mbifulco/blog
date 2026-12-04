@@ -7,12 +7,21 @@ export const PROJECT_STATUSES = ['live', 'in-progress', 'retired'] as const;
 
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
+export const PROJECT_KINDS = ['organization', 'website', 'app'] as const;
+
+export type ProjectKind = (typeof PROJECT_KINDS)[number];
+
 export type ProjectFrontmatter = BaseFrontmatter & {
   /** One line, shown on the card and under the landing page title */
   tagline: string;
   /** My part in the project, such as "Cofounder" */
   role: string;
   status: ProjectStatus;
+  /**
+   * What the project is, for structured data. It also sets how I am credited:
+   * founder of an organization, contributor to a website, creator of an app.
+   */
+  kind?: ProjectKind;
   /** The live site. Absent for projects that are not public yet */
   url?: string;
   /** Lower numbers list first; projects without one follow, newest first */
@@ -66,7 +75,14 @@ export function assertProjectFrontmatter(
     fail('status', `must be one of ${PROJECT_STATUSES.join(', ')}`);
   }
 
-  const { url, order } = frontmatter;
+  const { kind, url, order } = frontmatter;
+  if (
+    kind !== undefined &&
+    !(PROJECT_KINDS as readonly unknown[]).includes(kind)
+  ) {
+    fail('kind', `must be one of ${PROJECT_KINDS.join(', ')}`);
+  }
+
   if (url !== undefined && !(isFilledString(url) && /^https?:\/\//.test(url))) {
     fail('url', 'must start with http:// or https://');
   }

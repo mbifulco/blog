@@ -7,9 +7,11 @@ import { Heading } from '@components/Heading';
 import { NewsletterSignup } from '@components/NewsletterSignup';
 import { ProjectCard } from '@components/Projects';
 import SEO from '@components/seo';
+import { StructuredData } from '@components/StructuredData';
 import { toProjectSummary } from '@lib/project-types';
 import { getAllProjects } from '@lib/projects';
 import { ogImageUrl } from '@utils/og';
+import { generateProjectsStructuredData } from '@utils/projectStructuredData';
 import { BASE_SITE_URL } from '@/config';
 
 type ProjectsPageProps = {
@@ -47,6 +49,9 @@ const ProjectsPage: NextPage<ProjectsPageProps> = ({ projects }) => {
         canonical="/projects"
         markdownUrl={`${BASE_SITE_URL}/projects.md`}
         description="The side projects and products I build, from developer communities to tools I made for myself."
+      />
+      <StructuredData
+        structuredData={generateProjectsStructuredData(projects)}
       />
       <div
         className="mx-auto flex w-full max-w-6xl flex-col gap-10 md:gap-12"

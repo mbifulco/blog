@@ -9,6 +9,7 @@ import Link from '@components/Link';
 import { NewsletterSignup } from '@components/NewsletterSignup';
 import { ProjectHeader } from '@components/Projects';
 import SEO from '@components/seo';
+import { StructuredData } from '@components/StructuredData';
 import { toRendered } from '@data/content-types';
 import { markdownUrlFor } from '@lib/markdown-export/urls';
 import { hasLandingPage, projectPath } from '@lib/project-types';
@@ -16,6 +17,7 @@ import { getProjectBySlug, getProjectsWithLandingPages } from '@lib/projects';
 import { getCloudinaryImageUrl } from '@utils/images';
 import { components } from '@utils/MDXProviderWrapper';
 import { ogImageUrl } from '@utils/og';
+import { generateProjectPageStructuredData } from '@utils/projectStructuredData';
 
 type ProjectPageParams = {
   slug: string;
@@ -79,6 +81,9 @@ const ProjectPage: NextPage<ProjectPageProps> = ({ project }) => {
             ? getCloudinaryImageUrl(coverImagePublicId)
             : ogImageUrl(`projects/${slug}`)
         }
+      />
+      <StructuredData
+        structuredData={generateProjectPageStructuredData(project)}
       />
       <article
         className="mx-auto flex w-full max-w-3xl flex-col gap-10"
