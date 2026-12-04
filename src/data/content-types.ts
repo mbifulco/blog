@@ -144,6 +144,7 @@ export const ContentTypes = {
   Post: 'post',
   Newsletter: 'newsletter',
   Article: 'article',
+  Project: 'project',
 } as const;
 
 /**

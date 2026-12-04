@@ -26,6 +26,24 @@ describe('classifyContentRequest', () => {
     });
   });
 
+  it('identifies a project markdown twin', () => {
+    expect(classifyContentRequest('/projects/guithub.md')).toEqual({
+      format: 'markdown',
+      contentType: 'projects',
+      slug: 'guithub',
+      path: '/projects/guithub.md',
+    });
+  });
+
+  it('identifies the projects index markdown twin, which has no slug', () => {
+    expect(classifyContentRequest('/projects.md')).toEqual({
+      format: 'markdown',
+      contentType: 'projects',
+      slug: null,
+      path: '/projects.md',
+    });
+  });
+
   it('identifies the llms.txt files', () => {
     expect(classifyContentRequest('/llms.txt')?.format).toBe('llms-index');
     expect(classifyContentRequest('/llms-full.txt')?.format).toBe('llms-full');
@@ -54,6 +72,8 @@ describe('classifyContentRequest', () => {
     expect([...TRACKED_CONTENT_MATCHERS]).toEqual([
       '/posts/:slug.md',
       '/newsletter/:slug.md',
+      '/projects/:slug.md',
+      '/projects.md',
       '/llms.txt',
       '/llms-full.txt',
     ]);

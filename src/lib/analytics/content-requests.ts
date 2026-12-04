@@ -14,6 +14,7 @@ export type TrackedContentRequest = {
   format: ContentRequestFormat;
   /** Set for markdown twins; null for the llms.txt files, which span the site. */
   contentType: MarkdownContentType | null;
+  /** Null for the llms.txt files and for /projects.md, which lists every project. */
   slug: string | null;
   /** The public path that was requested, e.g. `/posts/all-about-ch.md`. */
   path: string;
@@ -30,6 +31,8 @@ export type TrackedContentRequest = {
 export const TRACKED_CONTENT_MATCHERS = [
   '/posts/:slug.md',
   '/newsletter/:slug.md',
+  '/projects/:slug.md',
+  '/projects.md',
   '/llms.txt',
   '/llms-full.txt',
 ] as const;
@@ -58,6 +61,15 @@ export const classifyContentRequest = (
     return {
       format: 'llms-full',
       contentType: null,
+      slug: null,
+      path: pathname,
+    };
+  }
+
+  if (pathname === '/projects.md') {
+    return {
+      format: 'markdown',
+      contentType: 'projects',
       slug: null,
       path: pathname,
     };

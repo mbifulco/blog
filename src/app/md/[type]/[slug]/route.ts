@@ -6,11 +6,14 @@ import { flushLogs } from '@server/logging/otel-logs';
 import { getAllPosts, getPostBySlug } from '@lib/blog';
 import { buildExportOptions } from '@lib/markdown-export/export-context';
 import { renderMarkdownDocument } from '@lib/markdown-export/render-document';
+import { toProjectExportDocument } from '@lib/markdown-export/render-projects';
 import {
   canonicalUrlFor,
   isMarkdownContentType,
 } from '@lib/markdown-export/urls';
 import { getAllNewsletters, getNewsletterBySlug } from '@lib/newsletters';
+import { hasLandingPage } from '@lib/project-types';
+import { getProjectBySlug, getProjectsWithLandingPages } from '@lib/projects';
 
 export const dynamic = 'force-static';
 
@@ -18,23 +21,36 @@ type RouteParams = {
   params: Promise<{ type: string; slug: string }>;
 };
 
+const loadProject = async (slug: string) => {
+  const project = await getProjectBySlug(slug);
+  return hasLandingPage(project) ? toProjectExportDocument(project) : null;
+};
+
+const loaders: Record<
+  MarkdownContentType,
+  (slug: string) => Promise<MarkdownDocument | null>
+> = {
+  posts: getPostBySlug,
+  newsletter: getNewsletterBySlug,
+  projects: loadProject,
+};
+
 const loadDocument = async (
   type: MarkdownContentType,
   slug: string
 ): Promise<MarkdownDocument | null> => {
   try {
-    return type === 'posts'
-      ? await getPostBySlug(slug)
-      : await getNewsletterBySlug(slug);
+    return await loaders[type](slug);
   } catch {
     return null;
   }
 };
 
 export const generateStaticParams = async () => {
-  const [posts, newsletters] = await Promise.all([
+  const [posts, newsletters, projects] = await Promise.all([
     getAllPosts(),
     getAllNewsletters(),
+    getProjectsWithLandingPages(),
   ]);
 
   return [
@@ -43,6 +59,7 @@ export const generateStaticParams = async () => {
       type: 'newsletter',
       slug: newsletter.slug,
     })),
+    ...projects.map((project) => ({ type: 'projects', slug: project.slug })),
   ];
 };
 
@@ -64,7 +81,11 @@ export async function GET(_request: Request, { params }: RouteParams) {
   const canonicalUrl = canonicalUrlFor(type, slug);
   const content = await renderMarkdownDocument(
     document,
-    await buildExportOptions(document, type, slug)
+    // Related links are keyed by post slug, so a project sharing a slug with a
+    // post would inherit that post's links.
+    type === 'projects'
+      ? { canonicalUrl }
+      : await buildExportOptions(document, type, slug)
   );
 
   after(flushLogs);

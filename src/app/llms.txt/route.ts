@@ -33,6 +33,7 @@ Mike Bifulco is a software engineer, startup founder, and developer advocate. He
 - [About Mike](${BASE_SITE_URL}/about): Full bio and background
 - [Work History](${BASE_SITE_URL}/work): Professional experience and projects
 - [Integrity & Values](${BASE_SITE_URL}/integrity): What Mike believes in
+- [Projects](${BASE_SITE_URL}/projects): Side projects and products Mike builds
 - [Tools I Love](${BASE_SITE_URL}/tools): The tools Mike uses and recommends (some links are affiliate links)
 
 ## Newsletter
@@ -55,7 +56,7 @@ ${popularTags.map(({ tag }) => `- [${tag}](${BASE_SITE_URL}/tags/${tag})`).join(
 
 ## Markdown Versions
 
-Every article and newsletter issue is available as clean Markdown by appending \`.md\` to its URL. For example, ${BASE_SITE_URL}/posts/all-about-ch is also available at ${BASE_SITE_URL}/posts/all-about-ch.md. Prefer these over the HTML pages: they are the same content without navigation, styling, or markup to strip.
+Every article, newsletter issue, and project with its own page is available as clean Markdown by appending \`.md\` to its URL. For example, ${BASE_SITE_URL}/posts/all-about-ch is also available at ${BASE_SITE_URL}/posts/all-about-ch.md. Prefer these over the HTML pages: they are the same content without navigation, styling, or markup to strip.
 
 - [Full content dump](${BASE_SITE_URL}/llms-full.txt): every article and newsletter issue in a single Markdown file.
 
