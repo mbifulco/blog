@@ -33,6 +33,7 @@ describe('markdown export urls', () => {
   it('recognizes the supported content types', () => {
     expect(isMarkdownContentType('posts')).toBe(true);
     expect(isMarkdownContentType('newsletter')).toBe(true);
+    expect(isMarkdownContentType('projects')).toBe(true);
     expect(isMarkdownContentType('newsletters')).toBe(false);
     expect(isMarkdownContentType('recipes')).toBe(false);
   });

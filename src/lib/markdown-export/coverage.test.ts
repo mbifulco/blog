@@ -7,6 +7,7 @@ import { componentHandlers, droppedComponents } from './component-handlers';
 const CONTENT_DIRECTORIES = [
   path.join(process.cwd(), 'src', 'data', 'posts'),
   path.join(process.cwd(), 'src', 'data', 'newsletters'),
+  path.join(process.cwd(), 'src', 'data', 'projects'),
 ];
 
 /**
