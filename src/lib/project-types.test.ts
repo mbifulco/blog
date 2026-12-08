@@ -139,6 +139,12 @@ describe('assertProjectFrontmatter kind', () => {
     );
   });
 
+  it('rejects a free flag that is not a boolean', () => {
+    expect(() => assertProjectFrontmatter(doc({ free: 'yes' }))).toThrow(
+      /guithub.*free/
+    );
+  });
+
   it('accepts a known kind', () => {
     expect(() => assertProjectFrontmatter(doc({ kind: 'app' }))).not.toThrow();
   });
