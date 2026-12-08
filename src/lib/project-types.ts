@@ -22,6 +22,8 @@ export type ProjectFrontmatter = BaseFrontmatter & {
    * founder of an organization, contributor to a website, creator of an app.
    */
   kind?: ProjectKind;
+  /** Usable at no cost, even if only on a free plan */
+  free?: boolean;
   /** The live site. Absent for projects that are not public yet */
   url?: string;
   /** Lower numbers list first; projects without one follow, newest first */
@@ -75,12 +77,16 @@ export function assertProjectFrontmatter(
     fail('status', `must be one of ${PROJECT_STATUSES.join(', ')}`);
   }
 
-  const { kind, url, order } = frontmatter;
+  const { kind, free, url, order } = frontmatter;
   if (
     kind !== undefined &&
     !(PROJECT_KINDS as readonly unknown[]).includes(kind)
   ) {
     fail('kind', `must be one of ${PROJECT_KINDS.join(', ')}`);
+  }
+
+  if (free !== undefined && typeof free !== 'boolean') {
+    fail('free', 'must be true or false');
   }
 
   if (url !== undefined && !(isFilledString(url) && /^https?:\/\//.test(url))) {

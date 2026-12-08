@@ -36,7 +36,7 @@ const UNCLASSIFIED: (typeof SCHEMA_FOR_KIND)[ProjectKind] = {
 };
 
 const projectEntity = ({ slug, frontmatter }: ProjectLike) => {
-  const { title, tagline, url, kind, coverImagePublicId } = frontmatter;
+  const { title, tagline, url, kind, free, coverImagePublicId } = frontmatter;
   const { type, additionalType, myRelation } = kind
     ? SCHEMA_FOR_KIND[kind]
     : UNCLASSIFIED;
@@ -53,6 +53,9 @@ const projectEntity = ({ slug, frontmatter }: ProjectLike) => {
       ? {
           image: `https://res.cloudinary.com/mikebifulco-com/image/upload/q_auto:eco,f_auto/${coverImagePublicId}`,
         }
+      : {}),
+    ...(free
+      ? { offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }
       : {}),
     [myRelation]: ME,
   };

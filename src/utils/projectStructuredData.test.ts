@@ -88,6 +88,17 @@ describe('generateProjectsStructuredData', () => {
     expect(item).not.toHaveProperty('image');
   });
 
+  it('lists a free offer for a project that costs nothing to use', () => {
+    const [{ item }] = entities([summary({ free: true })]);
+
+    expect(item.offers).toEqual({
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    });
+    expect(entities([summary()])[0].item).not.toHaveProperty('offers');
+  });
+
   it('names me as contributor to a website', () => {
     const [{ item }] = entities([summary({ kind: 'website' })]);
 
