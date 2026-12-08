@@ -82,9 +82,21 @@ describe('generateProjectsStructuredData', () => {
   it('names me as creator of an app', () => {
     const [, { item }] = entities(projects);
 
-    expect(item['@type']).toBe('WebApplication');
+    expect(item['@type']).toBe('CreativeWork');
+    expect(item.additionalType).toBe('https://schema.org/WebApplication');
     expect(item.creator).toEqual(me);
     expect(item).not.toHaveProperty('image');
+  });
+
+  it('lists a free offer for a project that costs nothing to use', () => {
+    const [{ item }] = entities([summary({ free: true })]);
+
+    expect(item.offers).toEqual({
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    });
+    expect(entities([summary()])[0].item).not.toHaveProperty('offers');
   });
 
   it('names me as contributor to a website', () => {
@@ -100,6 +112,7 @@ describe('generateProjectsStructuredData', () => {
     ]);
 
     expect(item['@type']).toBe('CreativeWork');
+    expect(item).not.toHaveProperty('additionalType');
     expect(item.creator).toEqual(me);
     expect(item).not.toHaveProperty('url');
   });
@@ -114,6 +127,6 @@ describe('generateProjectPageStructuredData', () => {
     expect(result.mainEntity['@id']).toBe(
       'https://mikebifulco.com/projects#guithub'
     );
-    expect(result.mainEntity['@type']).toBe('WebApplication');
+    expect(result.mainEntity['@type']).toBe('CreativeWork');
   });
 });
