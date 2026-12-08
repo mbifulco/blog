@@ -13,21 +13,37 @@ const PROJECTS_URL = `${BASE_SITE_URL}/projects`;
 
 const SCHEMA_FOR_KIND: Record<
   ProjectKind,
-  { type: string; myRelation: 'founder' | 'creator' | 'contributor' }
+  {
+    type: string;
+    additionalType?: string;
+    myRelation: 'founder' | 'creator' | 'contributor';
+  }
 > = {
   organization: { type: 'Organization', myRelation: 'founder' },
   website: { type: 'WebSite', myRelation: 'contributor' },
-  app: { type: 'WebApplication', myRelation: 'creator' },
+  // Google validates a WebApplication @type as a Software App rich result,
+  // which requires offers and a rating or review that these projects lack.
+  app: {
+    type: 'CreativeWork',
+    additionalType: 'https://schema.org/WebApplication',
+    myRelation: 'creator',
+  },
 };
 
-const UNCLASSIFIED = { type: 'CreativeWork', myRelation: 'creator' } as const;
+const UNCLASSIFIED: (typeof SCHEMA_FOR_KIND)[ProjectKind] = {
+  type: 'CreativeWork',
+  myRelation: 'creator',
+};
 
 const projectEntity = ({ slug, frontmatter }: ProjectLike) => {
   const { title, tagline, url, kind, coverImagePublicId } = frontmatter;
-  const { type, myRelation } = kind ? SCHEMA_FOR_KIND[kind] : UNCLASSIFIED;
+  const { type, additionalType, myRelation } = kind
+    ? SCHEMA_FOR_KIND[kind]
+    : UNCLASSIFIED;
 
   return {
     '@type': type,
+    ...(additionalType ? { additionalType } : {}),
     // Matches the id of the project's entry on the list page.
     '@id': `${PROJECTS_URL}#${slug}`,
     name: title,

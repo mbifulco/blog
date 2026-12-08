@@ -3,8 +3,9 @@ import type { MetadataRoute } from 'next';
 import { env } from '@utils/env';
 import { BASE_SITE_URL } from '@/config';
 
-// Infrastructure paths that aren't useful to any crawler.
-const infraDisallow = ['/api/', '/_next/', '/public/', '/ingest', '/ingest/*'];
+// Infrastructure paths that aren't useful to any crawler. /_next/ is left
+// crawlable: it serves the CSS and JS that search engines need to render pages.
+const infraDisallow = ['/api/', '/public/', '/ingest', '/ingest/*'];
 
 // AI search / training crawlers we explicitly welcome. The site publishes an
 // llms.txt index and AT Protocol records specifically to be discovered and
