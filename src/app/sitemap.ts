@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 
 import { getAllPosts } from '@lib/blog';
 import { getAllNewsletters } from '@lib/newsletters';
+import { getProjectsWithLandingPages } from '@lib/projects';
 import { getAllSeries } from '@lib/series';
 import { getAllTags } from '@lib/tags';
 import { getAllTopics } from '@lib/topics';
@@ -50,6 +51,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
+  const projects = await getProjectsWithLandingPages();
+  const projectsSitemap = projects.map((project) => ({
+    url: `${baseUrl}/projects/${project.slug}`,
+    lastModified: new Date(
+      project.frontmatter.updated ?? project.frontmatter.date
+    ),
+    changeFrequency: 'weekly' as const,
+    priority: 0.7,
+  }));
+
   // Define your static routes
   const routes: string[] = [
     '', // home page
@@ -62,6 +73,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/topics',
     '/work',
     '/shop',
+    '/tools',
+    '/projects',
   ];
 
   // Create sitemap entries for static routes
@@ -77,6 +90,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...newslettersSitemap,
     ...postsSitemap,
     ...seriesSitemap,
+    ...projectsSitemap,
     ...topicsSitemap,
     ...tagsSitemap,
   ];

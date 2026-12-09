@@ -127,4 +127,26 @@ test.describe('markdown routes', () => {
     expect(response.status()).toBe(200);
     expect(await response.text()).toContain('## Markdown Versions');
   });
+
+  test('serves the projects list as markdown', async ({ request }) => {
+    const response = await request.get('/projects.md');
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('text/markdown');
+    expect(response.headers()['link']).toBe(
+      '<https://mikebifulco.com/projects>; rel="canonical"'
+    );
+
+    const body = await response.text();
+    expect(body).toContain('# Projects');
+    expect(body).toContain('- Website: https://apisyouwonthate.com');
+  });
+
+  test('has no markdown for a project without a written page', async ({
+    request,
+  }) => {
+    const response = await request.get('/projects/poster.md');
+
+    expect(response.status()).toBe(404);
+  });
 });

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import relatedPostsData from '@data/generated/relatedPosts.json';
+
 const getPostBySlug = vi.fn();
 const getAllPosts = vi.fn();
 const getNewsletterBySlug = vi.fn();
@@ -13,6 +15,14 @@ vi.mock('@lib/blog', () => ({
 vi.mock('@lib/newsletters', () => ({
   getNewsletterBySlug: (slug: string) => getNewsletterBySlug(slug),
   getAllNewsletters: () => getAllNewsletters(),
+}));
+
+const getProjectBySlug = vi.fn();
+const getProjectsWithLandingPages = vi.fn();
+
+vi.mock('@lib/projects', () => ({
+  getProjectBySlug: (slug: string) => getProjectBySlug(slug),
+  getProjectsWithLandingPages: () => getProjectsWithLandingPages(),
 }));
 
 vi.mock('next/server', () => ({
@@ -39,6 +49,22 @@ const post = {
   },
 };
 
+const project = {
+  slug: 'guithub',
+  content: 'I built a tuner.\n',
+  source: {},
+  frontmatter: {
+    type: 'project',
+    slug: 'guithub',
+    title: 'GuitHub',
+    date: 'Thu, 03 Dec 2026 00:00:00 GMT',
+    tagline: 'A guitar tuner.',
+    role: 'Creator',
+    status: 'live',
+    url: 'https://guithub.org',
+  },
+};
+
 const request = () => new Request('https://mikebifulco.com');
 
 describe('markdown route handler', () => {
@@ -48,6 +74,8 @@ describe('markdown route handler', () => {
     getAllPosts.mockResolvedValue([post]);
     getNewsletterBySlug.mockResolvedValue(post);
     getAllNewsletters.mockResolvedValue([]);
+    getProjectBySlug.mockResolvedValue(project);
+    getProjectsWithLandingPages.mockResolvedValue([project]);
   });
 
   it('returns markdown for a known post', async () => {
@@ -119,6 +147,50 @@ describe('markdown route handler', () => {
     });
 
     expect(response.status).toBe(404);
+  });
+
+  it('returns markdown for a project with a landing page', async () => {
+    const response = await GET(request(), {
+      params: Promise.resolve({ type: 'projects', slug: 'guithub' }),
+    });
+    const body = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(body).toContain('# GuitHub');
+    expect(body).toContain(
+      'canonical: https://mikebifulco.com/projects/guithub'
+    );
+    expect(body).toContain('[Visit GuitHub](https://guithub.org)');
+    expect(body).toContain('I built a tuner.');
+  });
+
+  it('404s for a project with an empty body', async () => {
+    getProjectBySlug.mockResolvedValue({ ...project, content: '\n' });
+
+    const response = await GET(request(), {
+      params: Promise.resolve({ type: 'projects', slug: 'guithub' }),
+    });
+
+    expect(response.status).toBe(404);
+  });
+
+  it('gives a project no related posts, even when its slug matches a post', async () => {
+    const [postSlug] = Object.keys(relatedPostsData.relatedContent);
+    getProjectBySlug.mockResolvedValue({ ...project, slug: postSlug });
+
+    const response = await GET(request(), {
+      params: Promise.resolve({ type: 'projects', slug: postSlug }),
+    });
+
+    await expect(response.text()).resolves.not.toContain(
+      '## More from mikebifulco.com'
+    );
+  });
+
+  it('enumerates params for projects with landing pages', async () => {
+    const params = await generateStaticParams();
+
+    expect(params).toContainEqual({ type: 'projects', slug: 'guithub' });
   });
 
   it('enumerates params for posts and newsletters', async () => {

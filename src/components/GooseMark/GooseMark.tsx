@@ -33,7 +33,7 @@ const FRAMES = {
   },
   charge: {
     width: 42,
-    height: 25,
+    height: 24,
     body: 'M37 2h3v1h-3z M25 3h8v1h-8z M34 3h6v1h-6z M21 4h18v1h-18z M19 5h19v1h-19z M18 6h20v1h-20z M17 7h21v1h-21z M17 8h17v1h-17z M36 8h2v1h-2z M5 9h5v1h-5z M16 9h7v1h-7z M35 9h3v1h-3z M5 10h2v1h-2z M8 10h30v1h-30z M4 11h34v1h-34z M4 12h33v1h-33z M5 13h5v1h-5z M16 13h21v1h-21z M17 14h19v1h-19z M18 15h17v1h-17z M20 16h13v1h-13z M23 17h8v1h-8z',
     beakAndFeet:
       'M1 10h4v1h-4z M1 12h3v1h-3z M25 18h1v1h-1z M31 18h1v1h-1z M25 19h1v1h-1z M31 19h1v1h-1z M25 20h1v1h-1z M31 20h1v1h-1z M25 21h1v1h-1z M31 21h1v1h-1z M22 22h5v1h-5z M28 22h5v1h-5z',
@@ -43,7 +43,7 @@ const FRAMES = {
   },
   chargeStep: {
     width: 42,
-    height: 25,
+    height: 24,
     body: 'M37 2h3v1h-3z M25 3h8v1h-8z M34 3h6v1h-6z M21 4h18v1h-18z M19 5h19v1h-19z M18 6h20v1h-20z M17 7h21v1h-21z M17 8h17v1h-17z M36 8h2v1h-2z M16 9h7v1h-7z M35 9h3v1h-3z M5 10h5v1h-5z M16 10h22v1h-22z M5 11h2v1h-2z M8 11h30v1h-30z M4 12h33v1h-33z M4 13h33v1h-33z M5 14h5v1h-5z M17 14h19v1h-19z M18 15h17v1h-17z M20 16h13v1h-13z M23 17h8v1h-8z',
     beakAndFeet:
       'M1 11h4v1h-4z M1 13h3v1h-3z M24 18h1v1h-1z M32 18h1v1h-1z M23 19h1v1h-1z M33 19h1v1h-1z M23 20h1v1h-1z M33 20h1v1h-1z M22 21h1v1h-1z M34 21h1v1h-1z M19 22h5v1h-5z M33 22h5v1h-5z',

@@ -1,3 +1,4 @@
+import { getProjectsWithLandingPages } from './projects';
 import { getAllSeries } from './series';
 import { getAllTags, getContentForTag } from './tags';
 import { getAllTopicsWithCounts } from './topics';
@@ -33,6 +34,7 @@ const buildOgCards = async (): Promise<Map<string, OgCard>> => {
         kicker: 'Reviews and sponsorships',
       },
     ],
+    ['projects', { kind: 'page', title: 'Projects', kicker: 'Things I build' }],
     ['search', { kind: 'page', title: 'Search' }],
     [
       'shop',
@@ -43,14 +45,19 @@ const buildOgCards = async (): Promise<Map<string, OgCard>> => {
       },
     ],
     ['tags', { kind: 'page', title: 'All tags', kicker: 'Browse' }],
+    [
+      'tools',
+      { kind: 'page', title: 'Tools I love', kicker: 'What I use to build' },
+    ],
     ['topics', { kind: 'page', title: 'Topics', kicker: 'Deep dives' }],
     ['work', { kind: 'page', title: 'My work around the web', kicker: 'Work' }],
   ]);
 
-  const [tags, topics, series] = await Promise.all([
+  const [tags, topics, series, projects] = await Promise.all([
     getAllTags(),
     getAllTopicsWithCounts(),
     getAllSeries(),
+    getProjectsWithLandingPages(),
   ]);
 
   for (const tag of tags) {
@@ -75,6 +82,13 @@ const buildOgCards = async (): Promise<Map<string, OgCard>> => {
       kind: 'page',
       title: entry.name,
       kicker: `A series in ${entry.length} parts`,
+    });
+  }
+  for (const project of projects) {
+    cards.set(`projects/${project.slug}`, {
+      kind: 'page',
+      title: project.frontmatter.title,
+      kicker: 'Project',
     });
   }
 

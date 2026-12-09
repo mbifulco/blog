@@ -66,7 +66,7 @@ export async function GET() {
   const content = [
     '# mikebifulco.com',
     '',
-    "> The complete text of every published article and newsletter issue from Mike Bifulco's site. Mike is a startup CTO, Y Combinator alum, and writes about building products, React and Next.js development, design, and startup life.",
+    "> The complete text of every published article and newsletter issue from Mike Bifulco's site. Mike is a developer advocate, startup founder, and Y Combinator alum, and writes about building products, React and Next.js development, design, and startup life.",
     '',
     `Each entry below is introduced by an h3 heading and a Source line giving its canonical URL. Individual articles and newsletter issues are also available as Markdown by appending \`.md\` to their URL, and a linked index lives at ${BASE_SITE_URL}/llms.txt.`,
     '',

@@ -111,7 +111,7 @@ const NewsletterPage: React.FC<NewsletterPageProps> = ({
       </div>
       <div className="mx-auto flex max-w-2xl flex-col gap-2">
         <SubscriptionForm source="newsletter-archive" />
-        <SponsorCTA />
+        <SponsorCTA location="newsletter_page" />
       </div>
 
       {pagination.currentPage === 1 && (

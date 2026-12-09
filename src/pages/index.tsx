@@ -73,7 +73,7 @@ const HomePage: NextPage<HomePageProps> = ({
     <div className="mx-auto mb-10 flex w-full max-w-6xl flex-col gap-16 md:gap-20">
       <SEO
         title="Mike Bifulco | Developer Advocate & Startup Founder"
-        description="Articles on React, Next.js, startup building, and developer advocacy from Mike Bifulco - CTO, Y Combinator alum, and creator of Tiny Improvements newsletter."
+        description="Articles on React, Next.js, startup building, and developer advocacy from Mike Bifulco - developer advocate, Y Combinator alum, and creator of Tiny Improvements newsletter."
         image={ogImageUrl()}
         pagination={{
           currentPage: pagination.currentPage,

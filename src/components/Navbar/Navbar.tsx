@@ -17,26 +17,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@components/ui/tooltip';
+import { topicLinks } from '@data/topicLinks';
 import clsxm from '@utils/clsxm';
-
-const topics = [
-  {
-    title: 'React & JavaScript',
-    href: '/topics/react-development',
-  },
-  {
-    title: 'Startups & Founders',
-    href: '/topics/startup-building',
-  },
-  {
-    title: 'Design & UX',
-    href: '/topics/design-ux',
-  },
-  {
-    title: 'Developer Tools',
-    href: '/topics/developer-productivity',
-  },
-];
 
 const browseLinks = [
   {
@@ -180,7 +162,7 @@ const Navbar = () => {
 
               <div className="border-border border-b pb-2">
                 <p className="riso-kicker px-3 py-1">Topics</p>
-                {topics.map((topic) => (
+                {topicLinks.map((topic) => (
                   <DisclosureButton
                     as={Link}
                     href={topic.href}

@@ -1,8 +1,9 @@
+import { after } from 'next/server';
+import { flushLogs } from '@server/logging/otel-logs';
+
 import { getAllPosts } from '@lib/blog';
 import { getAllNewsletters } from '@lib/newsletters';
 import { getTopTags } from '@lib/tags';
-import { after } from 'next/server';
-import { flushLogs } from '@server/logging/otel-logs';
 import { ATPROTO_DID, BASE_SITE_URL } from '@/config';
 
 // Prerender at build time, like llms-full.txt and the .md twins. Rendering on
@@ -23,15 +24,17 @@ export async function GET() {
 
   const content = `# mikebifulco.com
 
-> Mike Bifulco's personal site featuring articles on React, Next.js, startup building, developer advocacy, and software engineering. Mike is a startup CTO, Y Combinator alum, and creator of the Tiny Improvements newsletter.
+> Mike Bifulco's personal site featuring articles on React, Next.js, startup building, developer advocacy, and software engineering. Mike is a developer advocate, startup founder, Y Combinator alum, and creator of the Tiny Improvements newsletter.
 
 ## About the Author
 
-Mike Bifulco is a software engineer, startup founder, and developer advocate. He has worked at Stripe, Google, and Microsoft, and is currently CTO at Craftwork. He is a Y Combinator alum (S21) and writes about building products, React/Next.js development, and startup life.
+Mike Bifulco is a software engineer, startup founder, and developer advocate. He has worked at Stripe, Google, and Microsoft, and co-founded Craftwork. He is a Y Combinator alum (S23) and writes about building products, React/Next.js development, and startup life.
 
 - [About Mike](${BASE_SITE_URL}/about): Full bio and background
 - [Work History](${BASE_SITE_URL}/work): Professional experience and projects
 - [Integrity & Values](${BASE_SITE_URL}/integrity): What Mike believes in
+- [Projects](${BASE_SITE_URL}/projects): Side projects and products Mike builds
+- [Tools I Love](${BASE_SITE_URL}/tools): The tools Mike uses and recommends (some links are affiliate links)
 
 ## Newsletter
 
@@ -53,7 +56,7 @@ ${popularTags.map(({ tag }) => `- [${tag}](${BASE_SITE_URL}/tags/${tag})`).join(
 
 ## Markdown Versions
 
-Every article and newsletter issue is available as clean Markdown by appending \`.md\` to its URL. For example, ${BASE_SITE_URL}/posts/all-about-ch is also available at ${BASE_SITE_URL}/posts/all-about-ch.md. Prefer these over the HTML pages: they are the same content without navigation, styling, or markup to strip.
+Every article, newsletter issue, and project with its own page is available as clean Markdown by appending \`.md\` to its URL. For example, ${BASE_SITE_URL}/posts/all-about-ch is also available at ${BASE_SITE_URL}/posts/all-about-ch.md. Prefer these over the HTML pages: they are the same content without navigation, styling, or markup to strip.
 
 - [Full content dump](${BASE_SITE_URL}/llms-full.txt): every article and newsletter issue in a single Markdown file.
 

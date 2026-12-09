@@ -1,12 +1,21 @@
 export const BASE_SITE_URL = 'https://mikebifulco.com';
 export const ATPROTO_DID = 'did:plc:icpcpp5txyow3prnfgi533lj';
 
+type Employer = {
+  role: string;
+  /** Leave `name` and `url` unset between jobs; the site shows `teaser` then */
+  name?: string;
+  url?: string;
+  teaser: string;
+};
+
+const employer: Employer = {
+  role: 'Builder & Developer Advocate',
+  teaser: 'Coming soon',
+};
+
 const config = {
-  employer: {
-    name: 'Craftwork',
-    role: 'co-founder & CTO',
-    url: 'https://craftwork.com',
-  },
+  employer,
   title: `Mike Bifulco`,
   author: {
     name: `Mike Bifulco @irreverentmike`,
@@ -50,7 +59,7 @@ const config = {
   },
   podcast: {
     description:
-      'Bite sized product advice for founders, indiehackers, and makers from Mike Bifulco, CTO and Cofounder of Craftwork',
+      'Bite sized product advice for founders, indiehackers, and makers from Mike Bifulco, builder and developer advocate',
   },
   description: `Resources for modern software designers and developers.  Tips and walkthroughs on using developer tools like React, node, and javascript.`,
   image_url: `${BASE_SITE_URL}/icons/icon-512x512.png`, // used for RSS feed image

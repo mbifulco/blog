@@ -71,7 +71,7 @@ const AUTHOR_DATA: Person = {
   '@type': 'Person',
   '@id': `${BASE_SITE_URL}/#person`,
   name: config.author.name.replace(' @irreverentmike', ''),
-  brand: [config.newsletter.title.replace('💌 ', ''), config.employer.name],
+  brand: [config.newsletter.title.replace('💌 ', '')],
   email: config.author.email,
   gender: 'male',
   jobTitle: config.employer.role,

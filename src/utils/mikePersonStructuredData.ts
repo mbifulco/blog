@@ -19,11 +19,6 @@ export const personStructuredData: StructuredDataWithType = {
     },
     {
       '@type': 'Organization',
-      name: config.employer.name,
-      url: config.employer.url,
-    },
-    {
-      '@type': 'Organization',
       name: "APIs You Won't Hate",
       url: 'https://apisyouwonthate.com',
     },
@@ -42,11 +37,13 @@ export const personStructuredData: StructuredDataWithType = {
     'https://guithub.org',
   ],
   jobTitle: config.employer.role,
-  worksFor: {
-    '@type': 'Organization',
-    name: config.employer.name,
-    url: 'https://craftwork.com',
-  },
+  ...(config.employer.name && {
+    worksFor: {
+      '@type': 'Organization',
+      name: config.employer.name,
+      url: config.employer.url,
+    },
+  }),
   alumniOf: [
     {
       '@type': 'EducationalOrganization',
@@ -83,5 +80,5 @@ export const personStructuredData: StructuredDataWithType = {
     'Y Combinator',
   ],
   description:
-    "Mike Bifulco is a software developer, UX designer, and startup founder. He's the CTO and cofounder of Craftwork, and co-runs the developer community 'APIs You Won't Hate.'",
+    "Mike Bifulco is a builder, developer advocate, and startup founder. He co-founded Craftwork, and co-runs the developer community 'APIs You Won't Hate.'",
 };
