@@ -19,6 +19,11 @@ type EmailLayoutProps = {
   /** Optional first name for greeting. Set to `false` to disable greeting entirely. */
   firstName?: string | false;
   includeUnsubscribeLink?: boolean;
+  /**
+   * Drops the side padding around the content so children can run edge to
+   * edge. Children then pad their own text with `gutter`.
+   */
+  fullBleed?: boolean;
 };
 
 export const EmailLayout = ({
@@ -26,6 +31,7 @@ export const EmailLayout = ({
   children,
   firstName,
   includeUnsubscribeLink = false,
+  fullBleed = false,
 }: EmailLayoutProps) => {
   const showGreeting = firstName !== false;
   const greeting = `Hey ${typeof firstName === 'string' ? firstName : 'there'}`;
@@ -36,6 +42,8 @@ export const EmailLayout = ({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <style>{`
           body {
+            margin: 0 !important;
+            padding: 0 !important;
             -webkit-text-size-adjust: 100%;
             -ms-text-size-adjust: 100%;
           }
@@ -87,10 +95,11 @@ export const EmailLayout = ({
 
       <Tailwind>
         <Body
-          style={{ fontSize: '20px' }}
-          className="mx-auto my-auto font-sans"
+          style={{ fontSize: '20px', margin: 0, padding: 0 }}
+          className="font-sans"
         >
-          <Container className="p-4">
+          {/* No padding: on a phone the content column is the full screen width */}
+          <Container>
             {/* Logo Section */}
             <Section style={logo} align="center">
               <Row>
@@ -105,7 +114,9 @@ export const EmailLayout = ({
             </Section>
 
             {/* Main Content */}
-            <Section style={content}>
+            <Section
+              style={{ ...content, padding: fullBleed ? 0 : `0 ${gutter}px` }}
+            >
               {showGreeting && <Text style={paragraph}>{greeting},</Text>}
               {children}
             </Section>
@@ -126,7 +137,7 @@ export const EmailLayout = ({
 
             {/* Footer Text */}
             <Section
-              style={{ maxWidth: '500px' }}
+              style={{ padding: `0 ${gutter}px 16px` }}
               className="mt-2 text-gray-500"
             >
               <Text style={{ marginBottom: '10px' }} className="my-0 text-sm">
@@ -158,20 +169,18 @@ export const EmailLayout = ({
 export default EmailLayout;
 
 // Shared styles
+/**
+ * The only space between text and the edge of the screen. Mail apps add a
+ * margin of their own, so this stays small to keep the reading column wide.
+ */
+export const gutter = 12;
+
 const logo = {
-  padding: '30px 20px',
+  padding: '24px 0',
 };
 
 const content = {
-  border: '1px solid rgba(0,0,0,0.1)',
-  borderRadius: '3px',
-  overflow: 'hidden',
-  maxWidth: '630px',
   backgroundColor: '#fff',
-  paddingTop: '8px',
-  paddingBottom: '8px',
-  paddingLeft: '16px',
-  paddingRight: '16px',
 };
 
 const containerImageFooter = {
