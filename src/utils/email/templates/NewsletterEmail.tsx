@@ -65,8 +65,11 @@ export const NewsletterEmail = ({
                 }}
                 markdownCustomStyles={{
                   p: { fontSize: '20px', lineHeight: '1.6', color: '#222' },
-                  ol: { margin: '0 0 20px 0', paddingLeft: '1.25em' },
-                  ul: { margin: '0 0 20px 0', paddingLeft: '1.25em' },
+                  // No bottom margin on the list itself: a nested list would add it as a
+                  // gap inside its parent. The margins of the last item and of whatever
+                  // follows the list space it instead.
+                  ol: { margin: 0, paddingLeft: '1.25em' },
+                  ul: { margin: 0, paddingLeft: '1.25em' },
                   li: { marginBottom: '8px' },
                   // A <pre> doesn't wrap by default, so one long line widens the whole
                   // email and phone clients shrink every line of text to fit it
