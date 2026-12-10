@@ -41,7 +41,7 @@ export type Tool = {
 };
 
 /** The tool printed large at the top of the page */
-export const featuredToolSlug = 'descript';
+export const featuredToolSlug = 'mentionkit';
 
 export const tools: Tool[] = [
   {
@@ -231,5 +231,20 @@ export const tools: Tool[] = [
       href: '/newsletter/take-my-money-tools-i-pay-for',
       label: 'Tools I pay for, and why',
     },
+  },
+  {
+    slug: 'mentionkit',
+    name: 'Mentionkit',
+    href: 'https://mentionkit.com/?utm_source=mikebifulco&utm_medium=tools',
+    affiliate: true,
+    category: 'Build better products',
+    description:
+      "Social listening for developer products: it watches GitHub, Hacker News, Reddit, and more for mentions of your work, and filters out the noise. I pointed it at APIs You Won't Hate after a demo from its founder, and my inbox filled with GitHub conversations about openapi.tools.",
+    bestFor:
+      'DevRel, developer marketing, and product teams who want to know when someone mentions their work',
+    cta: "See who's talking about your product",
+    imagePublicId: 'sponsors/mentionkit/inbox',
+    imageAlt:
+      "The Mentionkit inbox for APIs You Won't Hate, showing GitHub mentions of openapi.tools",
   },
 ];
