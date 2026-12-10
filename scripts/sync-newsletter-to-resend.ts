@@ -219,8 +219,12 @@ function convertSponsoredSectionsToHtml(content: string): string {
 
     html += `<div style="margin: 20px 0 0 0;">\n${htmlContent}\n</div>\n`;
 
-    html += `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 24px 0 0 0;"><tr>
-  <td bgcolor="${SPONSOR_BUTTON_PINK}" style="background-color: ${SPONSOR_BUTTON_PINK};"><a href="${href}" style="display: inline-block; padding: 14px 20px; color: #ffffff; text-decoration: none; font-family: ${SPONSOR_FONT}; font-weight: 700; font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase;">${CTAtext}</a></td>
+    // Long CTA copy wraps on a phone. A full-width button with centered text
+    // keeps a two-line wrap tidy in clients that drop text-wrap: balance, and
+    // the non-breaking space stops a trailing arrow from wrapping on its own.
+    const ctaLabel = CTAtext.replace(/\s+(\S{1,2})$/, '&nbsp;$1');
+    html += `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 24px 0 0 0;"><tr>
+  <td align="center" bgcolor="${SPONSOR_BUTTON_PINK}" style="background-color: ${SPONSOR_BUTTON_PINK}; text-align: center;"><a href="${href}" style="display: block; padding: 14px 16px; color: #ffffff; text-decoration: none; text-align: center; text-wrap: balance; font-family: ${SPONSOR_FONT}; font-weight: 700; font-size: 14px; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase;">${ctaLabel}</a></td>
 </tr></table>\n`;
 
     html += `</td></tr></table>\n${SPONSOR_BAND_END}\n\n`;
