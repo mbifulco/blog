@@ -27,7 +27,12 @@ import { render } from '@react-email/render';
 import { isAfter, isSameDay, parseISO } from 'date-fns';
 import matter from 'gray-matter';
 
+import {
+  SPONSOR_BAND_END,
+  SPONSOR_BAND_START,
+} from '../src/utils/email/sponsorBand';
 import { styleBlockquotes } from '../src/utils/email/styleBlockquotes';
+import { gutter } from '../src/utils/email/templates/EmailLayout';
 import { NewsletterEmail } from '../src/utils/email/templates/NewsletterEmail';
 import { upsertBroadcast } from '../src/utils/resend/broadcasts';
 
@@ -197,9 +202,10 @@ function convertSponsoredSectionsToHtml(content: string): string {
       : `<span style="font-family: ${SPONSOR_FONT}; font-weight: 700; font-size: 18px; color: #ffffff;">${sponsorName}</span>`;
 
     // Outlook's Word renderer ignores backgrounds on divs and links, so the band
-    // and the button take their fills from table cells. The block must contain
-    // no blank lines, or Markdown ends the HTML block early.
-    let html = `\n\n<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${SPONSOR_BAND_BLUE}" style="background-color: ${SPONSOR_BAND_BLUE}; margin: 32px 0;"><tr><td class="sponsor-band" style="padding: 24px; color: #ffffff;">\n`;
+    // and the button take their fills from table cells. The template renders
+    // the band edge to edge, so its side padding is only the text gutter, which
+    // lines its text up with the body copy.
+    let html = `\n\n${SPONSOR_BAND_START}\n<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${SPONSOR_BAND_BLUE}" style="background-color: ${SPONSOR_BAND_BLUE}; margin: 32px 0;"><tr><td class="sponsor-band" style="padding: 24px ${gutter}px; color: #ffffff;">\n`;
 
     html += `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
   <td style="vertical-align: middle;">${brand}</td>
@@ -217,7 +223,7 @@ function convertSponsoredSectionsToHtml(content: string): string {
   <td bgcolor="${SPONSOR_BUTTON_PINK}" style="background-color: ${SPONSOR_BUTTON_PINK};"><a href="${href}" style="display: inline-block; padding: 14px 20px; color: #ffffff; text-decoration: none; font-family: ${SPONSOR_FONT}; font-weight: 700; font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase;">${CTAtext}</a></td>
 </tr></table>\n`;
 
-    html += '</td></tr></table>\n\n';
+    html += `</td></tr></table>\n${SPONSOR_BAND_END}\n\n`;
 
     return html;
   });

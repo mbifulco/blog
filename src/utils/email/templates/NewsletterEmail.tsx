@@ -1,6 +1,7 @@
 import { Column, Img, Link, Markdown, Row, Text } from 'react-email';
 
-import { EmailLayout } from './EmailLayout';
+import { splitSponsorBands } from '../sponsorBand';
+import { EmailLayout, gutter } from './EmailLayout';
 
 type NewsletterEmailProps = {
   title: string;
@@ -28,10 +29,11 @@ export const NewsletterEmail = ({
       preview={excerpt}
       firstName={false}
       includeUnsubscribeLink={true}
+      fullBleed
     >
       {coverImage && (
         <Row>
-          <Column>
+          <Column style={textColumn}>
             <Img
               src={coverImage}
               alt={title}
@@ -44,58 +46,68 @@ export const NewsletterEmail = ({
           </Column>
         </Row>
       )}
+      {splitSponsorBands(content).map((segment, index) =>
+        segment.type === 'sponsorBand' ? (
+          // Outside the text column, so the band's background spans the email
+          <Row key={index}>
+            <Column dangerouslySetInnerHTML={{ __html: segment.content }} />
+          </Row>
+        ) : (
+          <Row key={index}>
+            <Column style={textColumn}>
+              <Markdown
+                markdownContainerStyles={{
+                  fontSize: 20,
+                  lineHeight: 1.6,
+                  // Lets long URLs wrap instead of widening the email on phones
+                  wordBreak: 'break-word',
+                  overflowWrap: 'anywhere',
+                }}
+                markdownCustomStyles={{
+                  p: { fontSize: '20px', lineHeight: '1.6', color: '#222' },
+                  ol: { margin: '0 0 20px 0', paddingLeft: '1.25em' },
+                  ul: { margin: '0 0 20px 0', paddingLeft: '1.25em' },
+                  li: { marginBottom: '8px' },
+                  // A <pre> doesn't wrap by default, so one long line widens the whole
+                  // email and phone clients shrink every line of text to fit it
+                  codeBlock: {
+                    display: 'block',
+                    margin: '0 0 20px 0',
+                    padding: '12px',
+                    background: '#f8f8f8',
+                    color: '#212529',
+                    fontFamily:
+                      'SFMono-Regular,Menlo,Monaco,Consolas,monospace',
+                    fontSize: '15px',
+                    lineHeight: '1.5',
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word',
+                    overflowWrap: 'anywhere',
+                  },
+                  // Inline, because some clients strip the <style> block's img rule
+                  image: { maxWidth: '100%', height: 'auto' },
+                  blockQuote: {
+                    margin: '40px 0',
+                    padding: 0,
+                    background: 'none',
+                    borderLeft: 'none',
+                  },
+                }}
+              >
+                {segment.content}
+              </Markdown>
+            </Column>
+          </Row>
+        )
+      )}
       <Row>
-        <Column>
-          <Markdown
-            markdownContainerStyles={{
-              fontSize: 20,
-              lineHeight: 1.6,
-              // Lets long URLs wrap instead of widening the email on phones
-              wordBreak: 'break-word',
-              overflowWrap: 'anywhere',
-            }}
-            markdownCustomStyles={{
-              p: { fontSize: '20px', lineHeight: '1.6', color: '#222' },
-              ol: { margin: '0 0 20px 0', paddingLeft: '1.25em' },
-              ul: { margin: '0 0 20px 0', paddingLeft: '1.25em' },
-              li: { marginBottom: '8px' },
-              // A <pre> doesn't wrap by default, so one long line widens the whole
-              // email and phone clients shrink every line of text to fit it
-              codeBlock: {
-                display: 'block',
-                margin: '0 0 20px 0',
-                padding: '12px',
-                background: '#f8f8f8',
-                color: '#212529',
-                fontFamily: 'SFMono-Regular,Menlo,Monaco,Consolas,monospace',
-                fontSize: '15px',
-                lineHeight: '1.5',
-                whiteSpace: 'pre-wrap',
-                wordBreak: 'break-word',
-                overflowWrap: 'anywhere',
-              },
-              // Inline, because some clients strip the <style> block's img rule
-              image: { maxWidth: '100%', height: 'auto' },
-              blockQuote: {
-                margin: '40px 0',
-                padding: 0,
-                background: 'none',
-                borderLeft: 'none',
-              },
-            }}
-          >
-            {content}
-          </Markdown>
-        </Column>
-      </Row>
-      <Row>
-        <Column>
+        <Column style={textColumn}>
           <Text className="text-xl">Give &apos;em hell out there. ✌️</Text>
           <Text className="text-xl">- Mike</Text>
         </Column>
       </Row>
       <Row>
-        <Column>
+        <Column style={textColumn}>
           <Text className="italic text-gray-500">
             Thanks for reading 💌 Tiny Improvements. Got a thought, a question,
             or a story of your own? Hit reply. It comes straight to me.
@@ -125,5 +137,7 @@ export const NewsletterEmail = ({
     </EmailLayout>
   );
 };
+
+const textColumn = { padding: `0 ${gutter}px` };
 
 export default NewsletterEmail;
