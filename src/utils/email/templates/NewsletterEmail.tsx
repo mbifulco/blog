@@ -118,7 +118,7 @@ export const NewsletterEmail = ({
             >
               tools I love
             </Link>
-            . Some of the links there are affiliate links.
+            .
           </Text>
         </Column>
       </Row>
