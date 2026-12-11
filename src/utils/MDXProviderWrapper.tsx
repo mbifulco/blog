@@ -341,7 +341,11 @@ const HorizontalRule = () => {
           />
         ))}
       </pattern>
-      <rect width={RULE_WIDTH} height={RULE_HEIGHT} fill={`url(#${patternId})`} />
+      <rect
+        width={RULE_WIDTH}
+        height={RULE_HEIGHT}
+        fill={`url(#${patternId})`}
+      />
     </svg>
   );
 };
