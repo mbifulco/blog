@@ -247,7 +247,7 @@ The system is flat. There are no drop shadows anywhere; inputs explicitly drop t
 
 Every corner is square. Buttons, inputs, pagination, toasts (`borderRadius: 0`), callouts, the goose tile, and the headshot are all sharp rectangles. The only circle in the system is the halftone disc behind the masthead.
 
-Structure is drawn with ink rules: 2px blue rules under the nav, under section heads, and across the footer top; 2px pink rules above and below the hero strap, the TL;DR, and callouts (top and bottom only, never four-sided boxes); 1px blue hairlines at 30% between list tiers and footer columns. The horizontal rule in prose is a single halftoned line: one 18px band of bright pink dots at the 6px pitch, 288px wide and centered, full size at the middle and screened down to nothing at both ends.
+Structure is drawn with ink rules: 2px blue rules under the nav, under section heads, and across the footer top; 2px pink rules above and below the hero strap, the TL;DR, and callouts (top and bottom only, never four-sided boxes); 1px blue hairlines at 30% between list tiers and footer columns. The horizontal rule in prose is a halftoned wiggle: six periods of a sine wave screened into bright pink dots at a 4px pitch, each dot sized by how close it sits to the wave, 288px wide by 20px tall and centered.
 
 ### Named Rules
 **The No Card Rule.** Content is never boxed in rounded, shadowed cards. A feed item is a plated cover plus type, separated by space and rules.

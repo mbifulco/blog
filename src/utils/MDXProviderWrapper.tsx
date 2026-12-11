@@ -7,7 +7,7 @@ import type {
 } from 'react';
 import type { MDXComponents } from 'mdx/types';
 import type { HeadingProps } from '../components/Heading';
-import React, { Children } from 'react';
+import React, { Children, useId } from 'react';
 import Script from 'next/script';
 import { MDXProvider } from '@mdx-js/react';
 import { Highlight, themes } from 'prism-react-renderer';
@@ -294,37 +294,54 @@ const ListItemComponent: React.FC<HTMLAttributes<HTMLLIElement>> = ({
   </li>
 );
 
-// The prose rule is a single halftoned line: one band of dots at the house
-// 6px pitch, full size at the middle and screened down to nothing at both ends.
-const RULE_PITCH = 6;
-const RULE_COLUMNS = 48;
-const RULE_ROWS = [0.62, 1, 0.62];
-const RULE_DOTS = RULE_ROWS.flatMap((weight, row) =>
-  Array.from({ length: RULE_COLUMNS }, (_, column) => {
-    const fromCenter = Math.abs((column + 0.5) / RULE_COLUMNS - 0.5) * 2;
-    const coverage = weight * Math.cos((fromCenter * Math.PI) / 2) ** 0.8;
-    return {
-      cx: (column + 0.5) * RULE_PITCH,
-      cy: (row + 0.5) * RULE_PITCH,
-      r: Math.round(coverage * 2.6 * 100) / 100,
-    };
-  })
-).filter((dot) => dot.r >= 0.35);
+// The prose rule is a wiggle screened into halftone: one period of a sine wave
+// rasterized onto a dot grid, each dot sized by how close it sits to the wave,
+// then tiled for a whole number of periods so neither end cuts a dot.
+const RULE_PITCH = 4;
+const RULE_COLUMNS = 12;
+const RULE_ROWS = 5;
+const RULE_AMPLITUDE = 4.5;
+const RULE_STROKE = 6;
+const RULE_PERIODS = 6;
+const RULE_PERIOD = RULE_COLUMNS * RULE_PITCH;
+const RULE_HEIGHT = RULE_ROWS * RULE_PITCH;
+const RULE_WIDTH = RULE_PERIODS * RULE_PERIOD;
+const RULE_DOTS = Array.from({ length: RULE_COLUMNS * RULE_ROWS }, (_, i) => {
+  const cx = ((i % RULE_COLUMNS) + 0.5) * RULE_PITCH;
+  const cy = (Math.floor(i / RULE_COLUMNS) + 0.5) * RULE_PITCH;
+  const wave =
+    RULE_HEIGHT / 2 +
+    RULE_AMPLITUDE * Math.sin((cx / RULE_PERIOD) * Math.PI * 2);
+  const coverage = Math.max(0, 1 - Math.abs(cy - wave) / RULE_STROKE);
+  return { cx, cy, r: Math.round(coverage * 1.9 * 100) / 100 };
+}).filter((dot) => dot.r >= 0.3);
 
 const HorizontalRule = () => {
-  const width = RULE_COLUMNS * RULE_PITCH;
-  const height = RULE_ROWS.length * RULE_PITCH;
+  const patternId = useId();
   return (
     <svg
       aria-hidden
-      viewBox={`0 0 ${width} ${height}`}
-      width={width}
-      height={height}
+      viewBox={`0 0 ${RULE_WIDTH} ${RULE_HEIGHT}`}
+      width={RULE_WIDTH}
+      height={RULE_HEIGHT}
       className="mx-auto mb-10 mt-12 block max-w-full fill-[var(--riso-pink-bright)] [mix-blend-mode:var(--riso-blend)]"
     >
-      {RULE_DOTS.map((dot) => (
-        <circle key={`${dot.cx}-${dot.cy}`} cx={dot.cx} cy={dot.cy} r={dot.r} />
-      ))}
+      <pattern
+        id={patternId}
+        width={RULE_PERIOD}
+        height={RULE_HEIGHT}
+        patternUnits="userSpaceOnUse"
+      >
+        {RULE_DOTS.map((dot) => (
+          <circle
+            key={`${dot.cx}-${dot.cy}`}
+            cx={dot.cx}
+            cy={dot.cy}
+            r={dot.r}
+          />
+        ))}
+      </pattern>
+      <rect width={RULE_WIDTH} height={RULE_HEIGHT} fill={`url(#${patternId})`} />
     </svg>
   );
 };
