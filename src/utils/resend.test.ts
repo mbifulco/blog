@@ -335,6 +335,23 @@ describe('subscribeSchema', () => {
   });
 });
 
+const page100 = () => ({
+  data: {
+    object: 'list' as const,
+    data: Array.from({ length: 100 }, (_, i) => ({
+      id: `contact-${i + 1}`,
+      email: `user${i + 1}@example.com`,
+      first_name: 'User',
+      last_name: `${i + 1}`,
+      unsubscribed: false,
+      created_at: '2023-01-01T00:00:00Z',
+    })),
+    has_more: true,
+  },
+  error: null,
+  headers: null,
+});
+
 describe('getSubscriberCount', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -388,9 +405,80 @@ describe('getSubscriberCount', () => {
 
     const count = await getSubscriberCount();
     expect(count).toBe(3); // Only unsubscribed: false contacts
+    expect(resend.contacts.list).toHaveBeenCalledTimes(1);
     expect(resend.contacts.list).toHaveBeenCalledWith({
       audienceId: 'test-audience-id',
+      limit: 100,
     });
+  });
+
+  it('should count subscribers across every page', async () => {
+    const makeContacts = (start: number, count: number) =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `contact-${start + i}`,
+        email: `user${start + i}@example.com`,
+        first_name: 'User',
+        last_name: `${start + i}`,
+        // every tenth contact is unsubscribed
+        unsubscribed: (start + i) % 10 === 0,
+        created_at: '2023-01-01T00:00:00Z',
+      }));
+    const page = (start: number, count: number, has_more: boolean) => ({
+      data: {
+        object: 'list' as const,
+        data: makeContacts(start, count),
+        has_more,
+      },
+      error: null,
+      headers: null,
+    });
+
+    // 250 contacts: two full pages and a partial one
+    vi.mocked(resend.contacts.list)
+      .mockResolvedValueOnce(page(1, 100, true))
+      .mockResolvedValueOnce(page(101, 100, true))
+      .mockResolvedValueOnce(page(201, 50, false));
+
+    const count = await getSubscriberCount();
+
+    expect(count).toBe(225);
+    expect(resend.contacts.list).toHaveBeenCalledTimes(3);
+    expect(resend.contacts.list).toHaveBeenNthCalledWith(1, {
+      audienceId: 'test-audience-id',
+      limit: 100,
+    });
+    expect(resend.contacts.list).toHaveBeenNthCalledWith(2, {
+      audienceId: 'test-audience-id',
+      limit: 100,
+      after: 'contact-100',
+    });
+    expect(resend.contacts.list).toHaveBeenNthCalledWith(3, {
+      audienceId: 'test-audience-id',
+      limit: 100,
+      after: 'contact-200',
+    });
+  });
+
+  it('should not return a partial count when a later page fails', async () => {
+    vi.mocked(resend.contacts.list)
+      .mockResolvedValueOnce(page100())
+      .mockResolvedValueOnce({
+        data: null,
+        error: {
+          name: 'rate_limit_exceeded',
+          message: 'Too many requests',
+          statusCode: 429,
+        },
+        headers: null,
+      });
+
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const count = await getSubscriberCount();
+    expect(count).toBeUndefined();
+    expect(consoleSpy).toHaveBeenCalled();
+
+    consoleSpy.mockRestore();
   });
 
   it('should handle API errors gracefully', async () => {
