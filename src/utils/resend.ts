@@ -3,6 +3,7 @@ import { Resend } from 'resend';
 import { z } from 'zod';
 
 import { env } from './env';
+import { paginate } from './resend/pagination';
 
 // Custom response type to handle already subscribed case
 export type SubscribeResponse =
@@ -265,24 +266,20 @@ export async function getSubscriptionStatus(
 
 export const getSubscriberCount = async () => {
   try {
-    const response = await resend.contacts.list({
-      audienceId: env.RESEND_NEWSLETTER_AUDIENCE_ID,
-    });
-
-    if (response.error) {
-      throw new Error(`${response.error.name}: ${response.error.message}`);
-    }
-
-    if (!response.data) {
-      throw new Error('No audience data');
-    }
-
-    const contacts = response.data.data;
-    // filter out unsubscribed contacts
-    const subscribedContacts = contacts.filter(
-      (contact) => contact.unsubscribed === false
+    let subscribedCount = 0;
+    const contacts = paginate((page) =>
+      resend.contacts.list({
+        audienceId: env.RESEND_NEWSLETTER_AUDIENCE_ID,
+        ...page,
+      })
     );
-    return subscribedContacts.length;
+    for await (const contact of contacts) {
+      // leave out unsubscribed contacts
+      if (contact.unsubscribed === false) {
+        subscribedCount += 1;
+      }
+    }
+    return subscribedCount;
   } catch (error) {
     console.error('Error getting subscriber count:');
     console.error(error);
