@@ -294,12 +294,38 @@ const ListItemComponent: React.FC<HTMLAttributes<HTMLLIElement>> = ({
   </li>
 );
 
+// The prose rule is a single halftoned line: one band of dots at the house
+// 6px pitch, full size at the middle and screened down to nothing at both ends.
+const RULE_PITCH = 6;
+const RULE_COLUMNS = 48;
+const RULE_ROWS = [0.62, 1, 0.62];
+const RULE_DOTS = RULE_ROWS.flatMap((weight, row) =>
+  Array.from({ length: RULE_COLUMNS }, (_, column) => {
+    const fromCenter = Math.abs((column + 0.5) / RULE_COLUMNS - 0.5) * 2;
+    const coverage = weight * Math.cos((fromCenter * Math.PI) / 2) ** 0.8;
+    return {
+      cx: (column + 0.5) * RULE_PITCH,
+      cy: (row + 0.5) * RULE_PITCH,
+      r: Math.round(coverage * 2.6 * 100) / 100,
+    };
+  })
+).filter((dot) => dot.r >= 0.35);
+
 const HorizontalRule = () => {
+  const width = RULE_COLUMNS * RULE_PITCH;
+  const height = RULE_ROWS.length * RULE_PITCH;
   return (
-    <div aria-hidden className="mx-auto mb-10 mt-12 flex w-1/2 flex-col gap-1">
-      <div className="bg-pink-fill h-0.5" />
-      <div className="bg-blue-fill ml-2 h-0.5" />
-    </div>
+    <svg
+      aria-hidden
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
+      height={height}
+      className="mx-auto mb-10 mt-12 block max-w-full fill-[var(--riso-pink-bright)] [mix-blend-mode:var(--riso-blend)]"
+    >
+      {RULE_DOTS.map((dot) => (
+        <circle key={`${dot.cx}-${dot.cy}`} cx={dot.cx} cy={dot.cy} r={dot.r} />
+      ))}
+    </svg>
   );
 };
 
