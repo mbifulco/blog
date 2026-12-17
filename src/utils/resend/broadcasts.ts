@@ -1,5 +1,6 @@
 import { env } from '../env';
 import { resend } from '../resend';
+import { paginate } from './pagination';
 
 type BroadcastParams = {
   slug: string;
@@ -17,23 +18,16 @@ export async function findBroadcastByName(
   slug: string
 ): Promise<string | null> {
   try {
-    const response = await resend.broadcasts.list();
+    const broadcasts = paginate((page) => resend.broadcasts.list(page));
 
-    if (response.error) {
-      console.error('Error listing broadcasts:', response.error);
-      return null;
+    // Find the draft broadcast whose name matches the slug
+    for await (const broadcast of broadcasts) {
+      if (broadcast.name === slug && broadcast.status === 'draft') {
+        return broadcast.id;
+      }
     }
 
-    if (!response.data) {
-      return null;
-    }
-
-    // Find broadcast where name matches the slug
-    const broadcast = response.data.data.find(
-      (b) => b.name === slug && b.status === 'draft'
-    );
-
-    return broadcast?.id || null;
+    return null;
   } catch (error) {
     console.error('Error finding broadcast:', error);
     return null;
