@@ -245,7 +245,8 @@ export default function NewsletterSignupPage() {
                   <span className="font-normal">by</span> Mike Bifulco
                 </p>
                 <p className="text-muted-foreground text-sm">
-                  YC founder. Ex-Stripe, Google, Microsoft.
+                  DevRel at ElevenLabs. YC founder. Ex-Stripe, Google,
+                  Microsoft.
                 </p>
               </div>
             </div>
