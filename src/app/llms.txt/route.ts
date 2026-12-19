@@ -28,7 +28,7 @@ export async function GET() {
 
 ## About the Author
 
-Mike Bifulco is a software engineer, startup founder, and developer advocate at ElevenLabs. He has previously worked at Stripe, Google, and Microsoft, and co-founded Craftwork. He is a Y Combinator alum (S23) and writes about building products, React/Next.js development, and startup life.
+Mike Bifulco is a software engineer, startup founder, and developer advocate at ElevenLabs. He has previously worked at Stripe, Google, and Microsoft, and was co-founder and CTO of Craftwork (Y Combinator S23). He writes about building products, React/Next.js development, and startup life.
 
 - [About Mike](${BASE_SITE_URL}/about): Full bio and background
 - [Work History](${BASE_SITE_URL}/work): Professional experience and projects

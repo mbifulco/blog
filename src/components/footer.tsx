@@ -225,8 +225,9 @@ const Footer = () => {
           </span>
           <span>© 2019–{new Date().getFullYear()} Mike Bifulco</span>
           <span id="disclaimer" className="font-serif">
-            Opinions here are my own
-            {config.employer.name && `, not ${config.employer.name}'s`}.
+            The writing and other material published here reflect my own
+            opinions, and not necessarily those of my employer
+            {config.employer.name && ` (${config.employer.name})`}.
           </span>
           <span>
             Source code on{' '}
