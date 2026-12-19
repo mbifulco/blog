@@ -56,7 +56,7 @@ const config = {
     - Remote Work, Remote Teams, and Remote Leadership
     - Personal Development, Self-Improvement, and Personal Growth
 
-    Tiny Improvements is written by Mike Bifulco. Mike was co-founder and CTO of Craftwork (YC S23), the founder of Smpl (acquired 2020), a coworking management application, a co-founder of APIs You Won’t Hate, the largest community of API developers on the web, and has held engineering leadership roles at Stripe, Google, and Microsoft. He is currently a Developer Advocate at ElevenLabs, helping developers build great products with voice AI. Find more of Mike's writing at mikebifulco.com.
+    Tiny Improvements is written by Mike Bifulco. Mike was co-founder and CTO of Craftwork (YC S23), the founder of Smpl (acquired 2020), a coworking management application, a co-founder of APIs You Won’t Hate, the largest community of API developers on the web, and has held engineering leadership roles at Stripe, Google, and Microsoft. He is currently a Developer Advocate at ElevenLabs, helping developers build great products. Find more of Mike's writing at mikebifulco.com.
     `,
   },
   podcast: {
