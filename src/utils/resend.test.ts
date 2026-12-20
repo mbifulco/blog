@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  clearSubscriberCountCache,
   ContactEvents,
   deleteContactByEmail,
   EmailEvents,
@@ -355,6 +356,7 @@ const page100 = () => ({
 describe('getSubscriberCount', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearSubscriberCountCache();
   });
 
   it('should return count of subscribed contacts', async () => {
@@ -536,9 +538,119 @@ describe('getSubscriberCount', () => {
   });
 });
 
+describe('getSubscriberCount caching', () => {
+  const contactsPage = (count: number) => ({
+    data: {
+      object: 'list' as const,
+      data: Array.from({ length: count }, (_, i) => ({
+        id: `contact-${i + 1}`,
+        email: `user${i + 1}@example.com`,
+        first_name: 'User',
+        last_name: `${i + 1}`,
+        unsubscribed: false,
+        created_at: '2023-01-01T00:00:00Z',
+      })),
+      has_more: false,
+    },
+    error: null,
+    headers: null,
+  });
+  const failure = {
+    data: null,
+    error: {
+      name: 'rate_limit_exceeded' as const,
+      message: 'Too many requests',
+      statusCode: 429,
+    },
+    headers: null,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(resend.contacts.list).mockReset();
+    clearSubscriberCountCache();
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('reuses the count within a minute', async () => {
+    vi.mocked(resend.contacts.list).mockResolvedValue(contactsPage(3));
+
+    expect(await getSubscriberCount()).toBe(3);
+    vi.advanceTimersByTime(59 * 1000);
+    expect(await getSubscriberCount()).toBe(3);
+
+    expect(resend.contacts.list).toHaveBeenCalledTimes(1);
+  });
+
+  it('fetches a fresh count once the minute is up', async () => {
+    vi.mocked(resend.contacts.list)
+      .mockResolvedValueOnce(contactsPage(3))
+      .mockResolvedValueOnce(contactsPage(5));
+
+    expect(await getSubscriberCount()).toBe(3);
+    vi.advanceTimersByTime(60 * 1000);
+    expect(await getSubscriberCount()).toBe(5);
+
+    expect(resend.contacts.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('shares one count between callers that arrive together', async () => {
+    vi.mocked(resend.contacts.list).mockResolvedValue(contactsPage(4));
+
+    const counts = await Promise.all([
+      getSubscriberCount(),
+      getSubscriberCount(),
+      getSubscriberCount(),
+    ]);
+
+    expect(counts).toEqual([4, 4, 4]);
+    expect(resend.contacts.list).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not cache a failed count', async () => {
+    vi.mocked(resend.contacts.list)
+      .mockResolvedValueOnce(failure)
+      .mockResolvedValueOnce(contactsPage(2));
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    expect(await getSubscriberCount()).toBeUndefined();
+    expect(await getSubscriberCount()).toBe(2);
+    expect(resend.contacts.list).toHaveBeenCalledTimes(2);
+
+    consoleSpy.mockRestore();
+  });
+
+  it('fetches a fresh count after a new subscriber signs up', async () => {
+    vi.mocked(resend.contacts.list)
+      .mockResolvedValueOnce(contactsPage(3))
+      .mockResolvedValueOnce(contactsPage(4));
+    vi.mocked(resend.contacts.get).mockResolvedValue({
+      data: null,
+      error: { name: 'not_found', message: 'Not found', statusCode: 404 },
+      headers: null,
+    });
+    vi.mocked(resend.contacts.create).mockResolvedValue({
+      data: { object: 'contact', id: 'contact-4' },
+      error: null,
+      headers: null,
+    });
+
+    expect(await getSubscriberCount()).toBe(3);
+    await subscribe({ email: 'new@example.com', firstName: 'New' });
+    expect(await getSubscriberCount()).toBe(4);
+
+    expect(resend.contacts.list).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('subscribe', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearSubscriberCountCache();
   });
 
   it('should return fake response for bad domain emails', async () => {
