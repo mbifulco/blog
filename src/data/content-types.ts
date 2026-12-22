@@ -131,18 +131,10 @@ export type BlogPost = MarkdownDocument & {
   } & BaseFrontmatter;
 };
 
-/**
- * External article reference type
- */
-export type Article = MarkdownDocument & {
-  frontmatter: {
-    url: string;
-  } & BaseFrontmatter;
-};
-
 export const ContentTypes = {
   Post: 'post',
   Newsletter: 'newsletter',
+  // Work published elsewhere; see src/lib/work-types.ts
   Article: 'article',
   Project: 'project',
 } as const;

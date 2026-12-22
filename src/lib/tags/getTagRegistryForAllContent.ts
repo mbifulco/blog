@@ -64,14 +64,9 @@ export const getTagRegistryForAllContent = async (): Promise<TagRegistry> => {
     console.error('Error in getAllTags for newsletters:', error);
   }
 
-  // Get all external reference articles and extract tags
+  // Get all work published elsewhere and extract tags
   try {
-    const articlesDir = join(
-      process.cwd(),
-      'src',
-      'data',
-      'external-references'
-    );
+    const articlesDir = join(process.cwd(), 'src', 'data', 'work');
     const articles = await loadContentFromDirectory(articlesDir, 'article');
 
     articles.forEach((article) => {
@@ -83,10 +78,7 @@ export const getTagRegistryForAllContent = async (): Promise<TagRegistry> => {
       );
     });
   } catch (error) {
-    console.error(
-      'Error in getAllTags for external reference articles:',
-      error
-    );
+    console.error('Error in getAllTags for work:', error);
   }
 
   return tagRegistry;

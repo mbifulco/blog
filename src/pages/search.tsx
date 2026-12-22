@@ -8,12 +8,15 @@ import Link from '@components/Link';
 import SEO from '@components/seo';
 import { ogImageUrl } from '@utils/og';
 
+const TYPE_LABELS: Record<string, string> = {
+  newsletter: 'Newsletter',
+  work: 'Work',
+};
+
 const SearchResultCard = ({ result }: { result: PagefindResultData }) => (
   <article className="flex flex-col gap-2">
     <div className="flex items-center gap-2">
-      <Badge>
-        {result.filters.type?.[0] === 'newsletter' ? 'Newsletter' : 'Article'}
-      </Badge>
+      <Badge>{TYPE_LABELS[result.filters.type?.[0] ?? ''] ?? 'Article'}</Badge>
     </div>
     <h2 className="text-xl font-semibold">
       <Link
@@ -60,7 +63,7 @@ const SearchPage = () => {
           onChange={(e) =>
             void setQuery(e.target.value !== '' ? e.target.value : null)
           }
-          placeholder="Search posts and newsletters…"
+          placeholder="Search posts, newsletters, and work…"
           className="w-full rounded-md border border-gray-300 px-4 py-2 text-base focus:outline-none focus:ring-2 focus:ring-pink-500"
           autoFocus
         />

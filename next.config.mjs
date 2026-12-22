@@ -115,9 +115,10 @@ const config = {
     ...postRedirects,
   ],
   rewrites: async () => [
-    // Markdown twins: /posts/foo.md, /newsletter/foo.md, and /projects/foo.md
-    // are served by the static route handler at /md/[type]/[slug]; /projects.md
-    // by the one at /md/projects.
+    // Markdown twins: /posts/foo.md, /newsletter/foo.md, /projects/foo.md, and
+    // /work/foo.md are served by the static route handler at
+    // /md/[type]/[slug]; /projects.md and /work.md by those at /md/projects
+    // and /md/work.
     {
       source: '/posts/:slug.md',
       destination: '/md/posts/:slug',
@@ -133,6 +134,14 @@ const config = {
     {
       source: '/projects.md',
       destination: '/md/projects',
+    },
+    {
+      source: '/work/:slug.md',
+      destination: '/md/work/:slug',
+    },
+    {
+      source: '/work.md',
+      destination: '/md/work',
     },
     {
       source: '/ingest/static/:path*',

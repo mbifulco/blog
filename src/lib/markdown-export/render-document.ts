@@ -103,7 +103,8 @@ export const renderMarkdownDocument = async (
     [
       '---',
       '',
-      `Written by Mike Bifulco. Originally published at ${options.canonicalUrl}`,
+      options.attribution ??
+        `Written by Mike Bifulco. Originally published at ${options.canonicalUrl}`,
     ].join('\n')
   );
 

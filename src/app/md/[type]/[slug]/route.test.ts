@@ -25,6 +25,14 @@ vi.mock('@lib/projects', () => ({
   getProjectsWithLandingPages: () => getProjectsWithLandingPages(),
 }));
 
+const getWorkBySlug = vi.fn();
+const getAllWork = vi.fn();
+
+vi.mock('@lib/work', () => ({
+  getWorkBySlug: (slug: string) => getWorkBySlug(slug),
+  getAllWork: () => getAllWork(),
+}));
+
 vi.mock('next/server', () => ({
   after: (fn: () => void) => fn(),
 }));
@@ -65,6 +73,22 @@ const project = {
   },
 };
 
+const work = {
+  slug: 'a-talk',
+  content: 'Slides <Aside>soon</Aside>.\n',
+  source: {},
+  frontmatter: {
+    type: 'article',
+    slug: 'a-talk',
+    title: 'A talk',
+    date: 'Tue, 03 Mar 2026 00:00:00 GMT',
+    kind: 'talk',
+    excerpt: 'About {braces} & <tags>.',
+    venue: 'A Conf',
+    url: 'https://www.youtube.com/watch?v=abc123',
+  },
+};
+
 const request = () => new Request('https://mikebifulco.com');
 
 describe('markdown route handler', () => {
@@ -76,6 +100,8 @@ describe('markdown route handler', () => {
     getAllNewsletters.mockResolvedValue([]);
     getProjectBySlug.mockResolvedValue(project);
     getProjectsWithLandingPages.mockResolvedValue([project]);
+    getWorkBySlug.mockResolvedValue(work);
+    getAllWork.mockResolvedValue([work]);
   });
 
   it('returns markdown for a known post', async () => {
@@ -185,6 +211,30 @@ describe('markdown route handler', () => {
     await expect(response.text()).resolves.not.toContain(
       '## More from mikebifulco.com'
     );
+  });
+
+  it('credits the original of work published elsewhere', async () => {
+    const response = await GET(request(), {
+      params: Promise.resolve({ type: 'work', slug: 'a-talk' }),
+    });
+    const body = await response.text();
+
+    expect(response.headers.get('link')).toBe(
+      '<https://www.youtube.com/watch?v=abc123>; rel="canonical"'
+    );
+    expect(body).toContain('canonical: https://www.youtube.com/watch?v=abc123');
+    expect(body).toContain('**Appeared on:** A Conf');
+    expect(body).toContain(
+      '[See the talk](https://www.youtube.com/watch?v=abc123)'
+    );
+    expect(body).toContain(
+      'Collected by Mike Bifulco at https://mikebifulco.com/work/a-talk.'
+    );
+    expect(body).not.toContain('Written by');
+    await expect(generateStaticParams()).resolves.toContainEqual({
+      type: 'work',
+      slug: 'a-talk',
+    });
   });
 
   it('enumerates params for projects with landing pages', async () => {

@@ -3,7 +3,7 @@
  * Postbuild orchestrator
  *
  * Runs after `next build`. Generates the Pagefind search index from the
- * pre-rendered post and newsletter HTML.
+ * pre-rendered post, newsletter, and work HTML.
  *
  * Where that HTML lives depends on how the build ran:
  * - plain `next build`: .next/server/pages/<section>/<slug>.html
@@ -24,7 +24,7 @@ import { execSync } from 'child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'fs';
 import path from 'path';
 
-const SECTIONS = ['posts', 'newsletter'];
+const SECTIONS = ['posts', 'newsletter', 'work'];
 const HTML_SOURCES = [
   { dir: '.next/server/pages', suffix: '.html' },
   { dir: '.next/output/functions', suffix: '.prerender-fallback.html' },
@@ -66,7 +66,7 @@ async function main() {
 
   if (stageHtml() === 0) {
     throw new Error(
-      `No pre-rendered post or newsletter HTML found in ${HTML_SOURCES.map((s) => s.dir).join(' or ')}`
+      `No pre-rendered post, newsletter, or work HTML found in ${HTML_SOURCES.map((s) => s.dir).join(' or ')}`
     );
   }
 

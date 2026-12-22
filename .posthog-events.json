@@ -83,5 +83,15 @@
     "event_name": "tool_read_more_clicked",
     "event_description": "User followed an \"I wrote about it\" link from a tool entry on /tools",
     "file_path": "src/pages/tools.tsx"
+  },
+  {
+    "event_name": "work_link_clicked",
+    "event_description": "User clicked through to the original from a /work/[slug] page (properties: work, kind, href)",
+    "file_path": "src/components/ExternalWork/workLink.ts"
+  },
+  {
+    "event_name": "work_item_viewed",
+    "event_description": "User viewed the page for one piece of work published elsewhere (properties: work, kind)",
+    "file_path": "src/pages/work/[slug].tsx"
   }
 ]
