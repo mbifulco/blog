@@ -23,8 +23,10 @@ export type WorkFrontmatter = BaseFrontmatter & {
   excerpt: string;
   /** The site, show, channel, or event it appeared on */
   venue?: string;
-  /** Falls back to the video thumbnail for YouTube links */
+  /** Falls back to the video, then to an ink tile naming the venue */
   coverImagePublicId?: string;
+  /** Describes the cover; required with one */
+  coverImageAlt?: string;
 };
 
 export type Work = MarkdownDocument & {
@@ -141,12 +143,16 @@ export function assertWorkFrontmatter(
     fail('kind', `must be one of ${WORK_KINDS.join(', ')}`);
   }
 
-  const { url, venue } = frontmatter;
+  const { url, venue, coverImagePublicId, coverImageAlt } = frontmatter;
   if (!isFilledString(url) || !/^https?:\/\//.test(url) || !URL.canParse(url)) {
     fail('url', 'must be a full http:// or https:// URL');
   }
 
   if (venue !== undefined && !isFilledString(venue)) {
     fail('venue', 'must be text');
+  }
+
+  if (coverImagePublicId !== undefined && !isFilledString(coverImageAlt)) {
+    fail('coverImageAlt', 'is required with coverImagePublicId');
   }
 }

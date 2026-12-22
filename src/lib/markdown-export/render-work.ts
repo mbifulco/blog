@@ -2,6 +2,7 @@ import type { MarkdownDocument } from '@data/content-types';
 import type { Work } from '@lib/work-types';
 
 import { kindAction, kindLabel, workIsoDate, workPath } from '@lib/work-types';
+import { getCloudinaryImageUrl } from '@utils/images';
 import { BASE_SITE_URL } from '@/config';
 import { escapeMdx, linkDestination } from './escape';
 
@@ -16,13 +17,19 @@ export const workAttribution = ({ slug, frontmatter }: Work) =>
  * header shows (the type, where it appeared, the summary, and the link out).
  */
 export const toWorkExportDocument = (work: Work): MarkdownDocument => {
-  const { kind, venue, url, excerpt } = work.frontmatter;
+  const { kind, venue, url, excerpt, coverImagePublicId, coverImageAlt } =
+    work.frontmatter;
 
   const intro = [
     `**Type:** ${kindLabel(kind)}`,
     ...(venue ? [`**Appeared on:** ${escapeMdx(venue)}`] : []),
     escapeMdx(excerpt),
     `[${kindAction(kind)}](${linkDestination(url)})`,
+    ...(coverImagePublicId
+      ? [
+          `![${escapeMdx(coverImageAlt ?? '')}](${getCloudinaryImageUrl(coverImagePublicId)})`,
+        ]
+      : []),
   ];
 
   return { ...work, content: [...intro, work.content].join('\n\n') };

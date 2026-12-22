@@ -37,6 +37,7 @@ excerpt: 'One or two plain-text sentences for the list and search results.'
 venue: 'Site, show, channel, or event' # optional
 tags: [react, design] # optional
 coverImagePublicId: work/my-talk/cover # optional Cloudinary ID
+coverImageAlt: 'What the image shows' # required with a cover image
 ---
 
 Optional notes, in MDX.
@@ -44,6 +45,7 @@ Optional notes, in MDX.
 
 - `url` is the original, and the page here names it as the canonical URL.
 - YouTube and Vimeo links are embedded automatically, so leave the player out of the notes.
+- Without a video or cover image, the page shows an ink tile naming the `venue`. Use images you made or have permission to use: another site's Open Graph image often belongs to a photographer or agency.
 - Use `press` for coverage of me rather than something I made.
 - The build fails, naming the file and field, when something required is missing.
 - Set `published: false` to keep a draft out of production.

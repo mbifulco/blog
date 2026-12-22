@@ -36,6 +36,12 @@ describe('assertWorkFrontmatter', () => {
     expect(check({})).not.toThrow();
   });
 
+  it('requires alt text for a cover', () => {
+    expect(check({ coverImagePublicId: 'work/a-talk/cover' })).toThrow(
+      'coverImageAlt is required'
+    );
+  });
+
   it.each([
     ['title', ''],
     ['excerpt', undefined],

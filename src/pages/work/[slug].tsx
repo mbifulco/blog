@@ -5,7 +5,11 @@ import { useRef } from 'react';
 import { MDXRemote } from 'next-mdx-remote';
 import posthog from 'posthog-js';
 
-import { outboundWorkProps, WorkMeta } from '@components/ExternalWork';
+import {
+  outboundWorkProps,
+  WorkMeta,
+  WorkPicture,
+} from '@components/ExternalWork';
 import { Heading } from '@components/Heading';
 import Link from '@components/Link';
 import { Vimeo, YouTube } from '@components/MdxEmbed';
@@ -114,6 +118,7 @@ const WorkItemPage: NextPage<WorkItemPageProps> = ({ work }) => {
               <span className="sr-only"> (opens in a new tab)</span>
             </Link>
           </header>
+          {!video && <WorkPicture frontmatter={frontmatter} large />}
           {video?.provider === 'youtube' && <YouTube youTubeId={video.id} />}
           {video?.provider === 'vimeo' && <Vimeo vimeoId={video.id} />}
           <div className="prose max-w-none">
