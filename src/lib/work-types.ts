@@ -64,16 +64,58 @@ export const formatWorkDate = (date: string | number | Date) =>
 export const workIsoDate = (date: string | number | Date) =>
   new Date(date).toISOString().slice(0, 10);
 
+type Dated = { frontmatter: { date: string | number | Date } };
+
+const workYear = ({ frontmatter }: Dated) =>
+  new Date(frontmatter.date).getUTCFullYear();
+
+export type WorkFilters = { kind: WorkKind | null; year: number | null };
+
+export type WorkFilterOption<T> = { value: T; count: number };
+
+type Filterable = { frontmatter: Pick<WorkFrontmatter, 'date' | 'kind'> };
+
+export const filterWork = <T extends Filterable>(
+  items: T[],
+  { kind, year }: WorkFilters
+): T[] =>
+  items.filter(
+    (item) =>
+      (kind === null || item.frontmatter.kind === kind) &&
+      (year === null || workYear(item) === year)
+  );
+
+/**
+ * Every type and year in the list. Each count allows for the other filter, so
+ * it is the number of entries that choosing the option would show.
+ */
+export const workFilterOptions = (
+  items: Filterable[],
+  { kind, year }: WorkFilters
+): {
+  kinds: WorkFilterOption<WorkKind>[];
+  years: WorkFilterOption<number>[];
+} => ({
+  kinds: WORK_KINDS.filter((value) =>
+    items.some((item) => item.frontmatter.kind === value)
+  ).map((value) => ({
+    value,
+    count: filterWork(items, { kind: value, year }).length,
+  })),
+  years: [...new Set(items.map(workYear))].map((value) => ({
+    value,
+    count: filterWork(items, { kind, year: value }).length,
+  })),
+});
+
 /** Splits a newest-first list into consecutive runs that share a year. */
-export const groupByYear = <
-  T extends { frontmatter: { date: string | number | Date } },
->(
+export const groupByYear = <T extends Dated>(
   items: T[]
 ): { year: number; items: T[] }[] => {
   const groups: { year: number; items: T[] }[] = [];
 
   for (const item of items) {
-    const year = new Date(item.frontmatter.date).getUTCFullYear();
+    const year = workYear(item);
     const current = groups.at(-1);
     if (current?.year === year) current.items.push(item);
     else groups.push({ year, items: [item] });

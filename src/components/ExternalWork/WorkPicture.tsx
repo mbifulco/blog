@@ -1,5 +1,6 @@
 import type { Work } from '@lib/work-types';
 import NextImage from 'next/image';
+import { Play } from 'lucide-react';
 
 import { Image } from '@components/Image';
 import { kindLabel, parseVideoUrl, videoThumbnailUrl } from '@lib/work-types';
@@ -13,6 +14,17 @@ type WorkPictureProps = Pick<Work, 'frontmatter'> & {
 const pictureClass =
   'border-riso-blue/30 aspect-[1200/630] w-full border object-cover';
 
+/** Marks a thumbnail as something to watch. The meta line says so in words. */
+const PlayBadge = () => (
+  <span
+    aria-hidden
+    data-testid="play-badge"
+    className="bg-pink-fill text-on-fill absolute bottom-0 right-0 flex size-11 items-center justify-center"
+  >
+    <Play className="size-5 fill-current" />
+  </span>
+);
+
 /**
  * The picture for a piece of work: its cover or video thumbnail on the blue
  * plate, or a solid ink tile naming where it ran when it has neither.
@@ -22,6 +34,9 @@ export const WorkPicture: React.FC<WorkPictureProps> = ({
   large = false,
 }) => {
   const { coverImagePublicId, coverImageAlt, kind, url, venue } = frontmatter;
+  const video = parseVideoUrl(url);
+  // The large version sits on the item's own page, where nothing plays on click.
+  const playBadge = !large && (kind === 'video' || video) && <PlayBadge />;
 
   if (coverImagePublicId) {
     return (
@@ -38,11 +53,11 @@ export const WorkPicture: React.FC<WorkPictureProps> = ({
               : '(max-width: 640px) 100vw, 240px'
           }
         />
+        {playBadge}
       </span>
     );
   }
 
-  const video = parseVideoUrl(url);
   const thumbnail = video && videoThumbnailUrl(video);
   if (thumbnail) {
     return (
@@ -55,6 +70,7 @@ export const WorkPicture: React.FC<WorkPictureProps> = ({
           width={480}
           height={360}
         />
+        {playBadge}
       </span>
     );
   }
@@ -84,6 +100,7 @@ export const WorkPicture: React.FC<WorkPictureProps> = ({
       >
         {venue ?? kindLabel(kind)}
       </span>
+      {playBadge}
     </span>
   );
 };

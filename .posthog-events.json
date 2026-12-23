@@ -47,7 +47,7 @@
   {
     "event_name": "work_page_viewed",
     "event_description": "User viewed the work/portfolio page (potential business opportunities)",
-    "file_path": "src/pages/work.tsx"
+    "file_path": "src/pages/work/index.tsx"
   },
   {
     "event_name": "podcast_page_viewed",
@@ -83,6 +83,11 @@
     "event_name": "tool_read_more_clicked",
     "event_description": "User followed an \"I wrote about it\" link from a tool entry on /tools",
     "file_path": "src/pages/tools.tsx"
+  },
+  {
+    "event_name": "work_filter_changed",
+    "event_description": "User changed the type or year filter on /work (properties: kind, year; null means all)",
+    "file_path": "src/pages/work/index.tsx"
   },
   {
     "event_name": "work_link_clicked",

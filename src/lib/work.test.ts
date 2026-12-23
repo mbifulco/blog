@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { getAllWork } from './work';
 import {
   assertWorkFrontmatter,
+  filterWork,
   groupByYear,
   parseVideoUrl,
+  workFilterOptions,
 } from './work-types';
 
 describe('work files', () => {
@@ -89,5 +91,36 @@ describe('groupByYear', () => {
       [2026, 2],
       [2025, 1],
     ]);
+  });
+});
+
+describe('work filters', () => {
+  const item = (date: string, kind: 'talk' | 'press') => ({
+    frontmatter: { date, kind },
+  });
+  const items = [
+    item('2026-01-01', 'press'),
+    item('2025-12-31', 'talk'),
+    item('2025-05-01', 'press'),
+  ];
+
+  it('combines type and year', () => {
+    expect(filterWork(items, { kind: 'press', year: 2025 })).toEqual([
+      items[2],
+    ]);
+    expect(filterWork(items, { kind: null, year: null })).toEqual(items);
+  });
+
+  it('counts what choosing each option would show', () => {
+    expect(workFilterOptions(items, { kind: 'talk', year: null })).toEqual({
+      kinds: [
+        { value: 'talk', count: 1 },
+        { value: 'press', count: 2 },
+      ],
+      years: [
+        { value: 2026, count: 0 },
+        { value: 2025, count: 1 },
+      ],
+    });
   });
 });

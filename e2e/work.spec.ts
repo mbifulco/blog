@@ -17,6 +17,29 @@ test('work list runs newest first and links to each item', async ({ page }) => {
   ).toHaveAttribute('href', PATH);
 });
 
+test('work filters by type and year, and keeps them in the URL', async ({
+  page,
+}) => {
+  await page.goto('/work');
+  const total = await page.locator('article').count();
+
+  await page.getByRole('button', { name: /^Talk/ }).click();
+  await expect(page).toHaveURL(/\/work\?type=talk$/);
+  await expect(page.locator('article').first()).toContainText('Talk');
+  expect(await page.locator('article').count()).toBeLessThan(total);
+
+  await page.getByRole('button', { name: /^2022/ }).click();
+  await expect(page).toHaveURL(/type=talk&year=2022$/);
+  await expect(page.locator('article')).toHaveCount(2);
+
+  await page.reload();
+  await expect(page.locator('article')).toHaveCount(2);
+
+  await page.getByRole('button', { name: 'All types' }).click();
+  await page.getByRole('button', { name: 'All years' }).click();
+  await expect(page.locator('article')).toHaveCount(total);
+});
+
 test('a work page names the original as canonical', async ({ page }) => {
   await page.goto(PATH);
 

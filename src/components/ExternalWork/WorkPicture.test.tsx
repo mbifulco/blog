@@ -55,4 +55,16 @@ describe('WorkPicture', () => {
     rerender(<WorkPicture frontmatter={frontmatter()} />);
     expect(screen.getByText('Press')).toBeInTheDocument();
   });
+
+  it('marks videos as playable in lists, but not on their own page', () => {
+    const video = frontmatter({ kind: 'talk', url: 'https://vimeo.com/123' });
+    const { rerender } = render(<WorkPicture frontmatter={video} />);
+    expect(screen.getByTestId('play-badge')).toBeInTheDocument();
+
+    rerender(<WorkPicture frontmatter={video} large />);
+    expect(screen.queryByTestId('play-badge')).not.toBeInTheDocument();
+
+    rerender(<WorkPicture frontmatter={frontmatter()} />);
+    expect(screen.queryByTestId('play-badge')).not.toBeInTheDocument();
+  });
 });
