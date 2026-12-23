@@ -1,4 +1,5 @@
 import type { WorkFilterOption, WorkFilters, WorkKind } from '@lib/work-types';
+import { X } from 'lucide-react';
 
 import { kindLabel } from '@lib/work-types';
 import clsxm from '@utils/clsxm';
@@ -12,7 +13,7 @@ type WorkFilterPanelProps = {
 
 type FilterGroupProps<T> = {
   name: string;
-  allLabel: string;
+  clearLabel: string;
   options: WorkFilterOption<T>[];
   selected: T | null;
   labelFor: (value: T) => string;
@@ -23,7 +24,7 @@ type FilterGroupProps<T> = {
 
 const FilterGroup = <T extends string | number>({
   name,
-  allLabel,
+  clearLabel,
   options,
   selected,
   labelFor,
@@ -41,29 +42,38 @@ const FilterGroup = <T extends string | number>({
 
   return (
     <div role="group" aria-labelledby={headingId}>
-      <h2
-        id={headingId}
-        className="text-ink m-0 mb-2 font-futura text-sm font-bold"
-      >
-        {name}
-      </h2>
+      <div className="mb-1 flex h-8 items-center gap-1">
+        <h2
+          id={headingId}
+          className="text-ink m-0 font-futura text-sm font-bold"
+        >
+          {name}
+        </h2>
+        {selected !== null && (
+          <button
+            type="button"
+            aria-label={clearLabel}
+            title={clearLabel}
+            onClick={(event) => {
+              // This button goes away, so hand focus to the option it clears.
+              event.currentTarget
+                .closest('[role="group"]')
+                ?.querySelector<HTMLElement>('[aria-pressed="true"]')
+                ?.focus();
+              onSelect(null);
+            }}
+            className="text-riso-blue hover:bg-tint-blue hover:text-riso-pink flex size-8 cursor-pointer items-center justify-center border-0 bg-transparent p-0 transition-colors"
+          >
+            <X aria-hidden className="size-4" />
+          </button>
+        )}
+      </div>
       <div
         className={clsxm(
-          'flex flex-wrap gap-1 lg:-mx-2.5 lg:gap-0',
+          '-mx-2.5 flex flex-wrap gap-1 lg:gap-0',
           columns ? 'lg:grid lg:grid-cols-2' : 'lg:flex-col lg:flex-nowrap'
         )}
       >
-        <button
-          type="button"
-          aria-pressed={selected === null}
-          onClick={() => onSelect(null)}
-          className={clsxm(
-            buttonClass(selected === null),
-            columns && 'lg:col-span-2'
-          )}
-        >
-          {allLabel}
-        </button>
         {options.map(({ value, count }) => {
           const active = selected === value;
           return (
@@ -102,7 +112,7 @@ export const WorkFilterPanel: React.FC<WorkFilterPanelProps> = ({
   <div className="flex flex-col gap-6">
     <FilterGroup
       name="Type"
-      allLabel="All types"
+      clearLabel="Clear type filter"
       options={kinds}
       selected={filters.kind}
       labelFor={kindLabel}
@@ -110,7 +120,7 @@ export const WorkFilterPanel: React.FC<WorkFilterPanelProps> = ({
     />
     <FilterGroup
       name="Year"
-      allLabel="All years"
+      clearLabel="Clear year filter"
       options={years}
       selected={filters.year}
       labelFor={String}

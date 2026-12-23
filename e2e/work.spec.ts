@@ -35,9 +35,11 @@ test('work filters by type and year, and keeps them in the URL', async ({
   await page.reload();
   await expect(page.locator('article')).toHaveCount(2);
 
-  await page.getByRole('button', { name: 'All types' }).click();
-  await page.getByRole('button', { name: 'All years' }).click();
+  await page.getByRole('button', { name: 'Clear type filter' }).click();
+  await page.getByRole('button', { name: 'Clear year filter' }).click();
   await expect(page.locator('article')).toHaveCount(total);
+  await expect(page.getByRole('button', { name: /^Clear/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^2022/ })).toBeFocused();
 });
 
 test('a work page names the original as canonical', async ({ page }) => {
