@@ -11,6 +11,16 @@ export type OgCard =
   | { kind: 'podcast' }
   | { kind: 'page'; title: string; kicker?: string };
 
+/**
+ * The card renderer downloads artwork for each emoji from a CDN, so one in a
+ * title would let a network error fail the build.
+ */
+export const withoutEmoji = (title: string) =>
+  title
+    .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
 // One build renders every card, and each render asks for the whole set.
 let cardsPromise: Promise<Map<string, OgCard>> | undefined;
 
@@ -97,7 +107,7 @@ const buildOgCards = async (): Promise<Map<string, OgCard>> => {
   for (const item of work) {
     cards.set(`work/${item.slug}`, {
       kind: 'page',
-      title: item.frontmatter.title,
+      title: withoutEmoji(item.frontmatter.title),
       kicker: kindLabel(item.frontmatter.kind),
     });
   }
