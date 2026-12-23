@@ -17,6 +17,15 @@ test('work list runs newest first and links to each item', async ({ page }) => {
   ).toHaveAttribute('href', PATH);
 });
 
+test('the footer links to the work list', async ({ page }) => {
+  await page.goto('/about');
+  await page
+    .locator('footer')
+    .getByRole('link', { name: 'Work around the web' })
+    .click();
+  await expect(page).toHaveURL(/\/work$/);
+});
+
 test('work filters by type and year, and keeps them in the URL', async ({
   page,
 }) => {
@@ -80,7 +89,13 @@ test('work is in the sitemap and the llms.txt files', async ({ request }) => {
 
 test('⌘K search finds work', async ({ page }) => {
   await page.goto('/work');
-  await page.keyboard.press('Control+k');
+  // The shortcut does nothing until the page hydrates, so repeat it if needed.
+  await expect(async () => {
+    if (!(await page.getByRole('combobox').isVisible())) {
+      await page.keyboard.press('Control+k');
+    }
+    await expect(page.getByRole('combobox')).toBeVisible({ timeout: 1000 });
+  }).toPass();
   // Pagefind loads after hydration, so retype until its results arrive.
   await expect(async () => {
     await page.getByRole('combobox').fill('');
