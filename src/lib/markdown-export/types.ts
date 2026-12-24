@@ -39,6 +39,8 @@ export type MarkdownRelatedLink = {
 
 export type MarkdownExportOptions = {
   canonicalUrl: string;
+  /** Closing credit line, for documents that are not simply written by me. */
+  attribution?: string;
   /** Other posts and newsletters worth following from this one. */
   relatedLinks?: MarkdownRelatedLink[];
   /** The series this document belongs to, when it is part of one. */

@@ -72,6 +72,7 @@ const groups: FooterGroup[] = [
       { label: 'About', href: '/about' },
       { label: 'Tools I love', href: '/tools' },
       { label: 'Projects', href: '/projects' },
+      { label: 'Work around the web', href: '/work' },
       {
         label: 'Sponsor the newsletter',
         href: '/sponsor',

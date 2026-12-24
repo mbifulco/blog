@@ -93,7 +93,7 @@ export function SearchModal() {
           className="[&_[cmdk-input-wrapper]]:border-b [&_[cmdk-input]]:h-12"
         >
           <CommandInput
-            placeholder="Search posts and newsletters…"
+            placeholder="Search posts, newsletters, and work…"
             onValueChange={handleInput}
           />
           <CommandList className="max-h-[400px]">

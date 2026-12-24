@@ -100,13 +100,26 @@ describe('SEO', () => {
   describe('canonical link', () => {
     it('drops the query string and hash from a relative canonical', () => {
       const { container } = render(
-        <SEO title="Test Post" canonical="/posts/test-post?utm_source=x#intro" />
+        <SEO
+          title="Test Post"
+          canonical="/posts/test-post?utm_source=x#intro"
+        />
       );
 
       const link =
         container.querySelector('link[rel="canonical"]') ??
         document.querySelector('link[rel="canonical"]');
       expect(link?.getAttribute('href')).toMatch(/\/posts\/test-post$/);
+    });
+
+    it('keeps a canonical on another site as it is, query string included', () => {
+      const url = 'https://www.youtube.com/watch?v=abc123';
+      const { container } = render(<SEO title="A talk" canonical={url} />);
+
+      const link =
+        container.querySelector('link[rel="canonical"]') ??
+        document.querySelector('link[rel="canonical"]');
+      expect(link).toHaveAttribute('href', url);
     });
   });
 });

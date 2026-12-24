@@ -1,10 +1,10 @@
 import type { GetStaticPaths, GetStaticProps } from 'next';
 import type {
-  Article,
   BlogPost,
   DocumentSummary,
   Newsletter,
 } from '../../data/content-types';
+import type { Work } from '../../lib/work-types';
 
 import { getPostBySlug } from '@lib/blog';
 import { getNewsletterBySlug } from '@lib/newsletters';
@@ -16,7 +16,7 @@ import NewsletterItem from '../../components/NewsletterFeed/NewsletterItem';
 import { BlogPost as Post } from '../../components/Post';
 import SEO from '../../components/seo';
 import { toSummary } from '../../data/content-types';
-import { getExternalReferenceBySlug as getArticleBySlug } from '../../lib/external-references';
+import { getWorkBySlug } from '../../lib/work';
 
 type TagPageParams = {
   tag: string;
@@ -25,7 +25,7 @@ type TagPageParams = {
 type TagPageProps = {
   tag: string;
   posts: DocumentSummary<BlogPost>[];
-  articles: DocumentSummary<Article>[];
+  articles: DocumentSummary<Work>[];
   newsletters: DocumentSummary<Newsletter>[];
 };
 
@@ -44,7 +44,7 @@ export const getStaticProps: GetStaticProps<
 
     const [posts, articles, newsletters] = await Promise.all([
       Promise.all(content.post.map((slug) => getPostBySlug(slug))),
-      Promise.all(content.article.map((slug) => getArticleBySlug(slug))),
+      Promise.all(content.article.map((slug) => getWorkBySlug(slug))),
       Promise.all(content.newsletter.map((slug) => getNewsletterBySlug(slug))),
     ]);
 
@@ -131,7 +131,7 @@ const TagPage: React.FC<TagPageProps> = ({
             case 'article':
               return (
                 <ExternalWorkItem
-                  article={content as DocumentSummary<Article>}
+                  work={content as DocumentSummary<Work>}
                   key={`article-${content.frontmatter.title}`}
                 />
               );

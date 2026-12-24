@@ -2,12 +2,24 @@ import { getProjectsWithLandingPages } from './projects';
 import { getAllSeries } from './series';
 import { getAllTags, getContentForTag } from './tags';
 import { getAllTopicsWithCounts } from './topics';
+import { getAllWork } from './work';
+import { kindLabel } from './work-types';
 
 export type OgCard =
   | { kind: 'home' }
   | { kind: 'newsletter' }
   | { kind: 'podcast' }
   | { kind: 'page'; title: string; kicker?: string };
+
+/**
+ * The card renderer downloads artwork for each emoji from a CDN, so one in a
+ * title would let a network error fail the build.
+ */
+export const withoutEmoji = (title: string) =>
+  title
+    .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 // One build renders every card, and each render asks for the whole set.
 let cardsPromise: Promise<Map<string, OgCard>> | undefined;
@@ -53,11 +65,12 @@ const buildOgCards = async (): Promise<Map<string, OgCard>> => {
     ['work', { kind: 'page', title: 'My work around the web', kicker: 'Work' }],
   ]);
 
-  const [tags, topics, series, projects] = await Promise.all([
+  const [tags, topics, series, projects, work] = await Promise.all([
     getAllTags(),
     getAllTopicsWithCounts(),
     getAllSeries(),
     getProjectsWithLandingPages(),
+    getAllWork(),
   ]);
 
   for (const tag of tags) {
@@ -89,6 +102,13 @@ const buildOgCards = async (): Promise<Map<string, OgCard>> => {
       kind: 'page',
       title: project.frontmatter.title,
       kicker: 'Project',
+    });
+  }
+  for (const item of work) {
+    cards.set(`work/${item.slug}`, {
+      kind: 'page',
+      title: withoutEmoji(item.frontmatter.title),
+      kicker: kindLabel(item.frontmatter.kind),
     });
   }
 

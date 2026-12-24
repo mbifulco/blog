@@ -69,6 +69,8 @@ const SEO: React.FC<SEOProps> = ({
 
   const fullCanonical = () => {
     let link = canonical ?? router.asPath;
+    // Work first published elsewhere points at the original
+    if (/^https?:\/\//.test(link ?? '')) return link;
     if (!link) return baseUrl;
 
     // Pages pass asPath, which carries tracking ?query and #hash on the client

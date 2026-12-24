@@ -54,6 +54,8 @@ export const config = {
     '/newsletter/:slug.md',
     '/projects/:slug.md',
     '/projects.md',
+    '/work/:slug.md',
+    '/work.md',
     '/llms.txt',
     '/llms-full.txt',
   ],
