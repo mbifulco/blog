@@ -72,6 +72,7 @@ const groups: FooterGroup[] = [
       { label: 'About', href: '/about' },
       { label: 'Tools I love', href: '/tools' },
       { label: 'Projects', href: '/projects' },
+      { label: 'Work around the web', href: '/work' },
       {
         label: 'Sponsor the newsletter',
         href: '/sponsor',
@@ -225,8 +226,9 @@ const Footer = () => {
           </span>
           <span>© 2019–{new Date().getFullYear()} Mike Bifulco</span>
           <span id="disclaimer" className="font-serif">
-            Opinions here are my own
-            {config.employer.name && `, not ${config.employer.name}'s`}.
+            The writing and other material published here reflect my own
+            opinions, and not necessarily those of my employer
+            {config.employer.name && ` (${config.employer.name})`}.
           </span>
           <span>
             Source code on{' '}

@@ -6,6 +6,7 @@ import { getProjectsWithLandingPages } from '@lib/projects';
 import { getAllSeries } from '@lib/series';
 import { getAllTags } from '@lib/tags';
 import { getAllTopics } from '@lib/topics';
+import { getAllWork } from '@lib/work';
 import { BASE_SITE_URL } from '@/config';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -61,6 +62,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
+  const work = await getAllWork();
+  const workSitemap = work.map((item) => ({
+    url: `${baseUrl}/work/${item.slug}`,
+    lastModified: new Date(item.frontmatter.date),
+    changeFrequency: 'monthly' as const,
+    priority: 0.5,
+  }));
+
   // Define your static routes
   const routes: string[] = [
     '', // home page
@@ -91,6 +100,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...postsSitemap,
     ...seriesSitemap,
     ...projectsSitemap,
+    ...workSitemap,
     ...topicsSitemap,
     ...tagsSitemap,
   ];

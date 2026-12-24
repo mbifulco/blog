@@ -264,7 +264,19 @@ export async function getSubscriptionStatus(
   }
 }
 
-export const getSubscriberCount = async () => {
+// Counting subscribers walks every page of the audience (one Resend request
+// per 100 contacts), so the result is kept briefly and shared between callers.
+const SUBSCRIBER_COUNT_TTL_MS = 60 * 1000;
+
+let cachedSubscriberCount: { count: number; expiresAt: number } | null = null;
+let pendingSubscriberCount: Promise<number | undefined> | null = null;
+
+export const clearSubscriberCountCache = () => {
+  cachedSubscriberCount = null;
+  pendingSubscriberCount = null;
+};
+
+const fetchSubscriberCount = async () => {
   try {
     let subscribedCount = 0;
     const contacts = paginate((page) =>
@@ -284,6 +296,33 @@ export const getSubscriberCount = async () => {
     console.error('Error getting subscriber count:');
     console.error(error);
   }
+};
+
+export const getSubscriberCount = async () => {
+  if (cachedSubscriberCount && cachedSubscriberCount.expiresAt > Date.now()) {
+    return cachedSubscriberCount.count;
+  }
+
+  // Callers that arrive while a count is running wait for it instead of
+  // starting another walk through the audience.
+  if (!pendingSubscriberCount) {
+    const request = fetchSubscriberCount().then((count) => {
+      // A cleared cache means this count started before a change; don't keep it.
+      if (pendingSubscriberCount === request) {
+        pendingSubscriberCount = null;
+        // Failed counts are not cached, so the next caller tries again.
+        if (count !== undefined) {
+          cachedSubscriberCount = {
+            count,
+            expiresAt: Date.now() + SUBSCRIBER_COUNT_TTL_MS,
+          };
+        }
+      }
+      return count;
+    });
+    pendingSubscriberCount = request;
+  }
+  return pendingSubscriberCount;
 };
 
 const BAD_DOMAINS = ['mailinator.com', 'abhoward.site', 'apexgunparts.space'];
@@ -349,6 +388,8 @@ export const subscribe = async (
       throw new Error(`${res.error.name}: ${res.error.message}`);
     }
 
+    // The new subscriber should show up in the next count
+    clearSubscriberCountCache();
     return res;
   } catch (error: unknown) {
     // If the error is that the contact doesn't exist, that's fine - proceed with creation
@@ -369,6 +410,7 @@ export const subscribe = async (
           });
         }
 
+        clearSubscriberCountCache();
         return res;
       } catch (createError) {
         console.error('Error creating contact:');

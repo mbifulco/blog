@@ -44,6 +44,17 @@ describe('classifyContentRequest', () => {
     });
   });
 
+  it('identifies the work markdown twins', () => {
+    expect(classifyContentRequest('/work/your-app-is-ugly.md')).toMatchObject({
+      contentType: 'work',
+      slug: 'your-app-is-ugly',
+    });
+    expect(classifyContentRequest('/work.md')).toMatchObject({
+      contentType: 'work',
+      slug: null,
+    });
+  });
+
   it('identifies the llms.txt files', () => {
     expect(classifyContentRequest('/llms.txt')?.format).toBe('llms-index');
     expect(classifyContentRequest('/llms-full.txt')?.format).toBe('llms-full');
@@ -74,6 +85,8 @@ describe('classifyContentRequest', () => {
       '/newsletter/:slug.md',
       '/projects/:slug.md',
       '/projects.md',
+      '/work/:slug.md',
+      '/work.md',
       '/llms.txt',
       '/llms-full.txt',
     ]);

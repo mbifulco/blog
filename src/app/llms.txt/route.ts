@@ -4,6 +4,8 @@ import { flushLogs } from '@server/logging/otel-logs';
 import { getAllPosts } from '@lib/blog';
 import { getAllNewsletters } from '@lib/newsletters';
 import { getTopTags } from '@lib/tags';
+import { getAllWork } from '@lib/work';
+import { kindLabel, workPath } from '@lib/work-types';
 import { ATPROTO_DID, BASE_SITE_URL } from '@/config';
 
 // Prerender at build time, like llms-full.txt and the .md twins. Rendering on
@@ -15,6 +17,8 @@ export async function GET() {
   const posts = await getAllPosts();
   const newsletters = await getAllNewsletters();
 
+  const work = await getAllWork();
+
   // Get recent posts (last 20)
   const recentPosts = posts.slice(0, 20);
   const recentNewsletters = newsletters.slice(0, 10);
@@ -24,14 +28,14 @@ export async function GET() {
 
   const content = `# mikebifulco.com
 
-> Mike Bifulco's personal site featuring articles on React, Next.js, startup building, developer advocacy, and software engineering. Mike is a developer advocate, startup founder, Y Combinator alum, and creator of the Tiny Improvements newsletter.
+> Mike Bifulco's personal site featuring articles on React, Next.js, startup building, developer advocacy, and software engineering. Mike is a developer advocate at ElevenLabs, startup founder, Y Combinator alum, and creator of the Tiny Improvements newsletter.
 
 ## About the Author
 
-Mike Bifulco is a software engineer, startup founder, and developer advocate. He has worked at Stripe, Google, and Microsoft, and co-founded Craftwork. He is a Y Combinator alum (S23) and writes about building products, React/Next.js development, and startup life.
+Mike Bifulco is a software engineer, startup founder, and developer advocate at ElevenLabs. He has previously worked at Stripe, Google, and Microsoft, and was co-founder and CTO of Craftwork (Y Combinator S23). He writes about building products, React/Next.js development, and startup life.
 
 - [About Mike](${BASE_SITE_URL}/about): Full bio and background
-- [Work History](${BASE_SITE_URL}/work): Professional experience and projects
+- [Work around the web](${BASE_SITE_URL}/work): Articles, videos, talks, podcasts, and press published on other sites
 - [Integrity & Values](${BASE_SITE_URL}/integrity): What Mike believes in
 - [Projects](${BASE_SITE_URL}/projects): Side projects and products Mike builds
 - [Tools I Love](${BASE_SITE_URL}/tools): The tools Mike uses and recommends (some links are affiliate links)
@@ -48,6 +52,10 @@ ${recentPosts.map((post) => `- [${post.frontmatter.title}](${BASE_SITE_URL}/post
 
 ${recentNewsletters.map((newsletter) => `- [${newsletter.frontmatter.title}](${BASE_SITE_URL}/newsletter/${newsletter.slug})${newsletter.frontmatter.excerpt ? `: ${newsletter.frontmatter.excerpt}` : ''}`).join('\n')}
 
+## Work Published Elsewhere
+
+${work.map(({ slug, frontmatter }) => `- [${frontmatter.title}](${BASE_SITE_URL}${workPath(slug)}.md) (${kindLabel(frontmatter.kind)}, original at ${frontmatter.url}): ${frontmatter.excerpt}`).join('\n')}
+
 ## Topics
 
 Browse articles by topic:
@@ -56,9 +64,9 @@ ${popularTags.map(({ tag }) => `- [${tag}](${BASE_SITE_URL}/tags/${tag})`).join(
 
 ## Markdown Versions
 
-Every article, newsletter issue, and project with its own page is available as clean Markdown by appending \`.md\` to its URL. For example, ${BASE_SITE_URL}/posts/all-about-ch is also available at ${BASE_SITE_URL}/posts/all-about-ch.md. Prefer these over the HTML pages: they are the same content without navigation, styling, or markup to strip.
+Every article, newsletter issue, piece of work published elsewhere, and project with its own page is available as clean Markdown by appending \`.md\` to its URL. For example, ${BASE_SITE_URL}/posts/all-about-ch is also available at ${BASE_SITE_URL}/posts/all-about-ch.md. Prefer these over the HTML pages: they are the same content without navigation, styling, or markup to strip.
 
-- [Full content dump](${BASE_SITE_URL}/llms-full.txt): every article and newsletter issue in a single Markdown file.
+- [Full content dump](${BASE_SITE_URL}/llms-full.txt): every article, newsletter issue, and piece of work published elsewhere in a single Markdown file.
 
 ## Optional
 

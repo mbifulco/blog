@@ -3,15 +3,9 @@ import type { Project } from '@lib/project-types';
 
 import { hasLandingPage, projectPath, statusLabel } from '@lib/project-types';
 import { BASE_SITE_URL } from '@/config';
+import { escapeMdx, linkDestination } from './escape';
 
 const PROJECTS_URL = `${BASE_SITE_URL}/projects`;
-
-// The intro is parsed as MDX along with the body, where a bare `<` or `{`
-// in a title is a syntax error rather than text.
-const escapeMdx = (text: string) => text.replace(/[\\`*_{}[\]<>]/g, '\\$&');
-
-const linkDestination = (url: string) =>
-  url.replace(/\(/g, '%28').replace(/\)/g, '%29').replace(/ /g, '%20');
 
 /**
  * A project shaped for `renderMarkdownDocument`: the tagline becomes the

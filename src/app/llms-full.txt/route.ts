@@ -5,8 +5,10 @@ import { flushLogs } from '@server/logging/otel-logs';
 
 import { getAllPosts } from '@lib/blog';
 import { renderCollectionEntry } from '@lib/markdown-export/render-collection';
+import { toWorkExportDocument } from '@lib/markdown-export/render-work';
 import { canonicalUrlFor } from '@lib/markdown-export/urls';
 import { getAllNewsletters } from '@lib/newsletters';
+import { getAllWork } from '@lib/work';
 import { BASE_SITE_URL } from '@/config';
 
 export const dynamic = 'force-static';
@@ -22,20 +24,23 @@ type Group = {
   heading: string;
   type: MarkdownContentType;
   documents: MarkdownDocument[];
+  /** Where a document was first published, when that is not this site. */
+  sourceUrl?: (document: MarkdownDocument) => string | undefined;
 };
 
 const newestFirst = (a: MarkdownDocument, b: MarkdownDocument) =>
   new Date(b.frontmatter.date).getTime() -
   new Date(a.frontmatter.date).getTime();
 
-const renderGroup = async ({ heading, type, documents }: Group) => {
+const renderGroup = async ({ heading, type, documents, sourceUrl }: Group) => {
   const entries = await Promise.all(
     documents
       .slice()
       .sort(newestFirst)
       .map((document) =>
         renderCollectionEntry(document, {
-          canonicalUrl: canonicalUrlFor(type, document.slug),
+          canonicalUrl:
+            sourceUrl?.(document) ?? canonicalUrlFor(type, document.slug),
         })
       )
   );
@@ -44,9 +49,10 @@ const renderGroup = async ({ heading, type, documents }: Group) => {
 };
 
 export async function GET() {
-  const [posts, newsletters] = await Promise.all([
+  const [posts, newsletters, work] = await Promise.all([
     getAllPosts(),
     getAllNewsletters(),
+    getAllWork(),
   ]);
 
   const groups: Group[] = [
@@ -55,6 +61,12 @@ export async function GET() {
       heading: 'Newsletter Issues',
       type: 'newsletter',
       documents: newsletters,
+    },
+    {
+      heading: 'Work Published Elsewhere',
+      type: 'work',
+      documents: work.map(toWorkExportDocument),
+      sourceUrl: ({ frontmatter }) => frontmatter.url,
     },
   ];
 
@@ -66,9 +78,9 @@ export async function GET() {
   const content = [
     '# mikebifulco.com',
     '',
-    "> The complete text of every published article and newsletter issue from Mike Bifulco's site. Mike is a developer advocate, startup founder, and Y Combinator alum, and writes about building products, React and Next.js development, design, and startup life.",
+    "> The complete text of every published article and newsletter issue from Mike Bifulco's site, plus notes on his work published elsewhere. Mike is a developer advocate at ElevenLabs, startup founder, and Y Combinator alum, and writes about building products, React and Next.js development, design, and startup life.",
     '',
-    `Each entry below is introduced by an h3 heading and a Source line giving its canonical URL. Individual articles and newsletter issues are also available as Markdown by appending \`.md\` to their URL, and a linked index lives at ${BASE_SITE_URL}/llms.txt.`,
+    `Each entry below is introduced by an h3 heading and a Source line giving its canonical URL. Individual entries are also available as Markdown by appending \`.md\` to their mikebifulco.com URL, and a linked index lives at ${BASE_SITE_URL}/llms.txt.`,
     '',
     rendered.join('\n\n'),
   ].join('\n');

@@ -2,13 +2,14 @@ import { BASE_SITE_URL } from '@/config';
 
 /**
  * URL segments that have a Markdown twin. These match the public routes
- * (`/posts/...`, `/newsletter/...`, `/projects/...`), not the content type
+ * (`/posts/...`, `/newsletter/...`, `/projects/...`, `/work/...`), not the content type
  * names.
  */
 export const MARKDOWN_CONTENT_TYPES = [
   'posts',
   'newsletter',
   'projects',
+  'work',
 ] as const;
 
 export type MarkdownContentType = (typeof MARKDOWN_CONTENT_TYPES)[number];
