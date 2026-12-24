@@ -1,10 +1,10 @@
 import type { UnifiedFeedItem } from '@lib/unified-feed';
-import { format } from 'date-fns';
 import posthog from 'posthog-js';
 
 import { Image } from '@components/Image';
 import Link from '@components/Link';
 import { getImagePublicId, getItemPath } from '@lib/unified-feed';
+import { formatCalendarDate, isoCalendarDate } from '@utils/calendar-date';
 
 type UnifiedContentFeedProps = {
   items: UnifiedFeedItem[];
@@ -22,19 +22,13 @@ const handleItemClick = (item: UnifiedFeedItem) => {
   });
 };
 
-const formatDate = (date: string | number | Date) =>
-  format(new Date(date), 'MMM d, yyyy');
-
 const typeLabel = (item: UnifiedFeedItem) =>
   item.type === 'newsletter' ? '💌 Tiny Improvements' : 'Article';
 
 const ItemMeta: React.FC<{ item: UnifiedFeedItem }> = ({ item }) => (
   <p className="text-ink-muted m-0 flex flex-wrap items-baseline gap-x-2 font-futura text-sm font-bold">
-    <time
-      dateTime={new Date(item.date).toISOString()}
-      className="font-mono text-xs"
-    >
-      {formatDate(item.date)}
+    <time dateTime={isoCalendarDate(item.date)} className="font-mono text-xs">
+      {formatCalendarDate(item.date)}
     </time>
     <span aria-hidden>·</span>
     <span className={item.type === 'newsletter' ? 'text-riso-pink' : undefined}>

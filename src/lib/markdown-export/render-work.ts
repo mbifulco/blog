@@ -1,7 +1,8 @@
 import type { MarkdownDocument } from '@data/content-types';
 import type { Work } from '@lib/work-types';
 
-import { kindAction, kindLabel, workIsoDate, workPath } from '@lib/work-types';
+import { kindAction, kindLabel, workPath } from '@lib/work-types';
+import { isoCalendarDate } from '@utils/calendar-date';
 import { getCloudinaryImageUrl } from '@utils/images';
 import { BASE_SITE_URL } from '@/config';
 import { escapeMdx, linkDestination } from './escape';
@@ -41,7 +42,7 @@ const indexEntry = ({ slug, frontmatter }: Work) => {
   const facts = [
     `- Type: ${kindLabel(kind)}`,
     ...(venue ? [`- Appeared on: ${venue}`] : []),
-    `- Published: ${workIsoDate(date)}`,
+    `- Published: ${isoCalendarDate(date)}`,
     `- Original: ${url}`,
     `- Details: ${BASE_SITE_URL}${workPath(slug)}.md`,
   ];

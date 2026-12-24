@@ -49,21 +49,6 @@ export const kindAction = (kind: WorkKind) => KIND_LABELS[kind].action;
 
 export const workPath = (slug: string) => `/work/${slug}`;
 
-// Frontmatter dates are calendar days stored as UTC midnight. Formatting them
-// in the reader's time zone would show the previous day west of Greenwich.
-const workDateFormat = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
-export const formatWorkDate = (date: string | number | Date) =>
-  workDateFormat.format(new Date(date));
-
-export const workIsoDate = (date: string | number | Date) =>
-  new Date(date).toISOString().slice(0, 10);
-
 type Dated = { frontmatter: { date: string | number | Date } };
 
 const workYear = ({ frontmatter }: Dated) =>

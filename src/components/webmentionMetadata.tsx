@@ -22,7 +22,7 @@ const WebmentionMetadata: React.FC<WebmentionMetadataProps> = ({
   // The static prerender's asPath has no ?query or #hash, but the client's does
   const location = router.asPath.split(/[?#]/)[0];
 
-  const publishDate = publishedAt ? new Date(publishedAt) : new Date();
+  const publishDate = publishedAt ? new Date(publishedAt) : null;
 
   return (
     <div
@@ -64,13 +64,15 @@ const WebmentionMetadata: React.FC<WebmentionMetadataProps> = ({
             {author ?? 'Mike Bifulco'}
           </a>
         </footer>
-        <time
-          className="dt-published"
-          itemProp="datepublished"
-          dateTime={publishDate.toISOString()}
-        >
-          {`${publishDate.toISOString().replace('Z', '')}+01:00`}
-        </time>
+        {publishDate && (
+          <time
+            className="dt-published"
+            itemProp="datepublished"
+            dateTime={publishDate.toISOString()}
+          >
+            {`${publishDate.toISOString().replace('Z', '')}+01:00`}
+          </time>
+        )}
       </article>
     </div>
   );

@@ -3,6 +3,7 @@ import type { MarkdownDocument } from '../../data/content-types';
 import { compile } from '@mdx-js/mdx';
 import matter from 'gray-matter';
 
+import { parseCalendarDate } from '../../utils/calendar-date';
 import { getHeadings, serialize } from '../../utils/mdx';
 import { parseTag } from '../tags';
 
@@ -22,8 +23,8 @@ export const processMDXFileContent = async (
   const fileContents = fs.readFileSync(fullPath, 'utf8');
   const { data, content } = matter(fileContents);
 
-  const { date, tags } = data;
-  const articleDate = new Date(date as string);
+  const { date, tags, updated } = data;
+  const articleDate = parseCalendarDate(date as string);
 
   if (isNaN(articleDate.getTime())) {
     console.warn(`processContent: Invalid date for ${realSlug}: ${date}`);
@@ -50,6 +51,9 @@ export const processMDXFileContent = async (
     frontmatter: {
       ...data,
       date: articleDate.toUTCString(),
+      ...(updated
+        ? { updated: parseCalendarDate(updated as string).toUTCString() }
+        : {}),
       tags: tagsArray?.map((tag: string) => parseTag(tag)) || [],
       type,
       title: data.title,
