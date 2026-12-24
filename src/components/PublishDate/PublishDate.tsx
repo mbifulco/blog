@@ -1,5 +1,8 @@
-import { format } from 'date-fns';
-
+import {
+  formatCalendarDate,
+  isoCalendarDate,
+  parseCalendarDate,
+} from '@utils/calendar-date';
 import clsxm from '@utils/clsxm';
 
 type PublishDateProps = {
@@ -8,16 +11,15 @@ type PublishDateProps = {
 };
 
 const PublishDate: React.FC<PublishDateProps> = ({ date, className }) => {
-  const formattedDate = new Date(date);
-  if (isNaN(formattedDate.getTime())) {
+  if (isNaN(parseCalendarDate(date).getTime())) {
     return null;
   }
   return (
     <time
       className={clsxm('text-lg', className)}
-      dateTime={formattedDate.toUTCString()}
+      dateTime={isoCalendarDate(date)}
     >
-      {format(formattedDate, 'MMM d, yyyy')}
+      {formatCalendarDate(date)}
     </time>
   );
 };

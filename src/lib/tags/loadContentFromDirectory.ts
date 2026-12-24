@@ -4,6 +4,7 @@ import type { MarkdownDocument } from '@data/content-types';
 import { compareDesc } from 'date-fns';
 import matter from 'gray-matter';
 
+import { parseCalendarDate } from '../../utils/calendar-date';
 import { parseTag } from './utils';
 
 /**
@@ -41,6 +42,7 @@ export const loadContentFromDirectory = async (
             slug: realSlug,
             frontmatter: {
               ...data,
+              date: parseCalendarDate(data.date as string).toUTCString(),
               tags: tagsArray?.map((tag: string) => parseTag(tag)) || [],
               type,
               slug: realSlug,

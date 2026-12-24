@@ -6,9 +6,9 @@ import {
   parseVideoUrl,
   videoEmbedUrl,
   videoThumbnailUrl,
-  workIsoDate,
   workPath,
 } from '@lib/work-types';
+import { isoCalendarDate } from '@utils/calendar-date';
 import { getCloudinaryImageUrl } from '@utils/images';
 import { BASE_SITE_URL } from '@/config';
 
@@ -80,7 +80,7 @@ const workEntity = (work: WorkLike) => {
     description: excerpt,
     // The original, so the credit goes to the place that published it.
     url,
-    datePublished: workIsoDate(date),
+    datePublished: isoCalendarDate(date),
     ...(image
       ? {
           image,
