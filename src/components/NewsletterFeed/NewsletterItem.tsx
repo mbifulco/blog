@@ -1,7 +1,7 @@
 import type { NewsletterItemProps } from '../../data/content-types';
 
 import Link from '@components/Link';
-import formatDate from '../../utils/format-date';
+import { formatCalendarDate } from '../../utils/calendar-date';
 import { getCloudinaryImageUrl } from '../../utils/images';
 import { Heading } from '../Heading';
 import TagsSummary from '../tagsSummary';
@@ -31,7 +31,7 @@ const NewsletterItem: React.FC<NewsletterItemProps> = ({ newsletter }) => {
           <Link href={`/newsletter/${slug}`}>{title}</Link>
         </Heading>
         <p className="text-ink-muted hidden text-sm uppercase lg:visible">
-          {formatDate(date)}
+          {formatCalendarDate(date)}
         </p>
         <p className="text-ink-muted line-clamp-3 overflow-y-hidden text-ellipsis font-serif">
           {excerpt}

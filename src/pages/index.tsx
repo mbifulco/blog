@@ -1,7 +1,6 @@
 import type { NextPage } from 'next';
 import type { TopicDefinition } from '@lib/topics';
 import type { UnifiedFeedItem } from '@lib/unified-feed';
-import { startOfToday } from 'date-fns';
 
 import { Colophon } from '@components/Colophon';
 import { HomeHero } from '@components/HomeHero';
@@ -108,7 +107,7 @@ const HomePage: NextPage<HomePageProps> = ({
       <WebmentionMetadata
         summary="mikebifulco.com - articles on design, development, and making the world a better place."
         title="Home - mikebifulco.com"
-        publishedAt={startOfToday()}
+        publishedAt={feedItems[0]?.date}
       />
 
       <Colophon />
