@@ -224,7 +224,10 @@ const Footer = () => {
           >
             <GooseNeck className="h-12 w-auto sm:h-14" />
           </span>
-          <span>© 2019–{new Date().getFullYear()} Mike Bifulco</span>
+          {/* A page built before New Year's can hydrate after it */}
+          <span suppressHydrationWarning>
+            © 2019–{new Date().getFullYear()} Mike Bifulco
+          </span>
           <span id="disclaimer" className="font-serif">
             The writing and other material published here reflect my own
             opinions, and not necessarily those of my employer
