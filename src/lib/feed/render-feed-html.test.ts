@@ -82,10 +82,13 @@ describe('renderFeedHtml', () => {
         );
         try {
           const html = await renderFeedHtml(content, URL);
-          const leftover =
-            /<(?:[A-Z]|script|link)[^>]*>|(?:href|src)="[/#][^"]*"/.exec(html);
+          const document = new DOMParser().parseFromString(html, 'text/html');
+          const leftover = document.querySelector(
+            'script, link, [href^="/"], [href^="#"], [src^="/"]'
+          );
           if (!html) failures[file] = 'empty';
-          if (leftover) failures[file] = leftover[0];
+          if (leftover) failures[file] = leftover.outerHTML;
+          if (/<[A-Z]/.test(html)) failures[file] = 'unrendered component';
         } catch (error) {
           failures[file] = String(error);
         }
