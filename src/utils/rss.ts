@@ -2,9 +2,10 @@ import fs from 'fs';
 import type { BlogPost, Newsletter } from '../data/content-types';
 import { Feed } from 'feed';
 
+import { renderFeedHtml } from '@lib/feed/render-feed-html';
 import config from '../config';
 
-export const generateRSSFeed = (
+export const generateRSSFeed = async (
   posts: BlogPost[],
   newsletters: Newsletter[]
 ) => {
@@ -26,7 +27,7 @@ export const generateRSSFeed = (
     author,
   });
 
-  posts.forEach((post) => {
+  for (const post of posts) {
     const {
       frontmatter: { date, excerpt, title },
       content,
@@ -40,13 +41,13 @@ export const generateRSSFeed = (
       id: url,
       link: url,
       description: excerpt,
-      content,
+      content: await renderFeedHtml(content, url),
       author: [author],
       date: new Date(date),
     });
-  });
+  }
 
-  newsletters.forEach((newsletter) => {
+  for (const newsletter of newsletters) {
     const {
       frontmatter: { date, excerpt, title },
       content,
@@ -60,11 +61,11 @@ export const generateRSSFeed = (
       id: url,
       link: url,
       description: excerpt,
-      content,
+      content: await renderFeedHtml(content, url),
       author: [author],
       date: new Date(date),
     });
-  });
+  }
 
   // this will be mikebifulco.com/rss.xml
   fs.writeFileSync('public/rss.xml', feed.rss2());
