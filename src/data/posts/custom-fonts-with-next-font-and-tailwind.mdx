@@ -1,11 +1,12 @@
 ---
 title: 'Add custom fonts to Next.js sites with Tailwind using next/font'
-excerpt: 'Learn how to add custom fonts to your Next.js app using next/font and Tailwind CSS. Improve user experience without sacrificing performance.'
+seoTitle: 'Next.js custom fonts with next/font and Tailwind CSS'
+excerpt: 'How to add custom fonts to a Next.js site with next/font and Tailwind CSS, using Google Fonts or your own local font files, without slowing your site down.'
 tags: [nextjs, react, tailwind, typescript, SEO]
 date: 4-17-2023
 slug: custom-fonts-with-next-font-and-tailwind
 published: true
-updated: 06-23-2026
+updated: 01-01-2027
 tldr: 'To use a custom font in Next.js with Tailwind, load it with `next/font/google` or `next/font/local` using the `variable` prop, spread the generated `.variable` class names onto a wrapper element in `_app.tsx`, then map each CSS variable to a `fontFamily` entry in your Tailwind config. After that, apply the font anywhere with a `font-*` utility class. `next/font` keeps things fast by self-hosting fonts and minimizing layout shift (CLS).'
 ---
 
@@ -59,17 +60,17 @@ import localFont from 'next/font/local';
 const grosa = localFont({
   src: [
     {
-      slug: '../../public/fonts/Grosa/Grosa-Regular.woff2',
+      path: '../../public/fonts/Grosa/Grosa-Regular.woff2',
       weight: '500',
       style: 'normal',
     },
     {
-      slug: '../../public/fonts/Grosa/Grosa-Medium.woff2',
+      path: '../../public/fonts/Grosa/Grosa-Medium.woff2',
       weight: '600',
       style: 'normal',
     },
     {
-      slug: '../../public/fonts/Grosa/Grosa-Bold.woff2',
+      path: '../../public/fonts/Grosa/Grosa-Bold.woff2',
       weight: '700',
       style: 'normal',
     },

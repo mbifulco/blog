@@ -1,6 +1,7 @@
 ---
 title: How to set up self-healing URLs in Next.js for better SEO
-excerpt: Set up self-healing URLs with the App Router in Next.js for better SEO, accessibility, and usability
+seoTitle: 'Self-healing, SEO-friendly URLs in Next.js'
+excerpt: 'How to build SEO-friendly, self-healing URLs in the Next.js App Router, so links keep working and point to one canonical URL even when a title changes.'
 date: 2023-12-02
 tags: [nextjs, seo, typescript]
 coverImagePublicId: posts/self-healing-urls-nextjs-seo/cover
@@ -174,11 +175,11 @@ export const getIdFromSlug = (slug: string) => slug.split('-').pop();
 
 ### Generate a sitemap with the correct canonical URL for each post
 
-Let's talk SEO for a moment: Google (and other search engines) use your site's sitemap file to understand the structure of your site. This helps them index your site more accurately, and it helps them understand which pages are the most important. Next.js supports static and dynamic sitemap generation, which you can read about in their [docs on sitemap.xml](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap). Your sitemap should contain the canonical URL for every page in your site.
+Let's talk SEO for a moment: Google (and other search engines) use your site's sitemap file to understand the structure of your site. This helps them index your site more accurately, and it helps them understand which pages are the most important. Next.js supports static and dynamic sitemap generation, which you can read about in their [docs on sitemap.xml](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap), or in my walkthrough of [generating a sitemap in Next.js](https://mikebifulco.com/posts/migrate-from-next-sitemap-to-app-directory-sitemap). Your sitemap should contain the canonical URL for every page in your site.
 
 When Google and other search engines crawl your site, they use the Sitemap as an address book, and then visit each page found in the sitemap to analyze the content on the page, and deciding how to rank it in search results. If the URL in the address bar doesn't match the URL that Google has indexed for that page, it can cause problems with SEO. For example, if you have a page with the URL `https://example.com/foo/bar/some-url-here`, but Google has indexed the page as `https://example.com/foo/bar/some-other-url-here`, Google will think that you have two pages with the same content, and it will penalize you for duplicate content.
 
-This is where the **canonical tag** comes in. The [canonical tag](https://ahrefs.com/blog/canonical-tags/) is a special bit of metadata that you can add to your page's `<head>` tag, which is used to tell search engines which URL is the _original URL for the content onthat page_. Ideally, the canonical URL for our blog posts should _exactly_ match the pattern we've set up for our self-healing URLs: `https://example.com/posts/${POST_TITLE}-${POST_ID}`. This is the URL that we want Google to index for each post. We'll do that by making sure we use this URL in our sitemap, and by adding a canonical tag to each post page.
+This is where the **canonical tag** comes in. The [canonical tag](https://mikebifulco.com/posts/own-your-work-with-canonical-tags) is a special bit of metadata that you can add to your page's `<head>` tag, which is used to tell search engines which URL is the _original URL for the content onthat page_. Ideally, the canonical URL for our blog posts should _exactly_ match the pattern we've set up for our self-healing URLs: `https://example.com/posts/${POST_TITLE}-${POST_ID}`. This is the URL that we want Google to index for each post. We'll do that by making sure we use this URL in our sitemap, and by adding a canonical tag to each post page.
 
 A canonical tag looks like this:
 

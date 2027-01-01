@@ -32,6 +32,9 @@ export type OptionalFrontmatter = {
   youTubeId?: string;
   series?: string;
   excerpt?: string;
+  // Search result / browser tab title, written for how people search. `title`
+  // stays the headline on the page; falls back to it when absent.
+  seoTitle?: string;
   coverImagePublicId?: string;
   url?: string;
   content?: string;
