@@ -30,7 +30,7 @@ export async function getStaticProps() {
   const allNewsletters = await getAllNewsletters();
 
   // Fix: pass ALL posts to RSS feed, not just paginated subset
-  generateRSSFeed(allPosts, allNewsletters);
+  await generateRSSFeed(allPosts, allNewsletters);
 
   const allItems = buildUnifiedFeed(allPosts, allNewsletters);
   const feedItems = allItems.slice(0, HOME_PAGE_LIMIT);

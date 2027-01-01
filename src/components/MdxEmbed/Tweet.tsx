@@ -1,3 +1,4 @@
+import { tweetUrl } from '@lib/embed-links';
 import { GeneralObserver } from './general-observer';
 import { createScriptTag } from './utils';
 
@@ -54,7 +55,7 @@ const Tweet: React.FC<TweetProps> = ({
         data-align={align}
         data-conversation={hideConversation ? 'none' : ''}
       >
-        <a href={`https://twitter.com/${tweetLink}?ref_src=twsrc%5Etfw`}>
+        <a href={`${tweetUrl(tweetLink)}?ref_src=twsrc%5Etfw`}>
           {typeof window !== 'undefined' && !window.twttr ? 'Loading' : ''}
         </a>
       </blockquote>
