@@ -3,8 +3,8 @@ title: "Quick tip: Here's how to uninstall Postgres from your Mac"
 seoTitle: 'How to uninstall Postgres from your Mac'
 date: 03-19-2019
 updated: 01-01-2027
-excerpt: 'How to completely uninstall PostgreSQL from a Mac, whether it came from Homebrew, Postgres.app, the EDB installer, or MacPorts - including the data it leaves behind.'
-tldr: "If you used Homebrew, run `brew services stop postgresql@17`, then `brew uninstall postgresql@17` (swap in your version). For Postgres.app, quit it and drag it to the Trash. For the EDB installer, run the uninstaller in `/Library/PostgreSQL`. All three leave your databases on disk, so you'll need to delete the data directory separately."
+excerpt: 'Completely uninstall Postgres from your Mac, whether you used Homebrew, Postgres.app, the EDB installer, or MacPorts, and delete the data it leaves behind.'
+tldr: "If you used Homebrew, run `brew services stop postgresql@17`, then `brew uninstall postgresql@17` (swap in your version). For Postgres.app, quit it and drag it to the Trash. For the EDB installer, run the uninstaller in `/Library/PostgreSQL`. For MacPorts, run `sudo port unload postgresql17-server`, then `sudo port uninstall postgresql17-server postgresql17`. None of these delete your databases, so back up anything you want to keep, then delete the data directory separately."
 published: true
 slug: quick-tip-uninstall-postgres-from-your-mac
 tags: [dev]
@@ -20,7 +20,7 @@ My goodness, what a ride.
 
 ## How to uninstall PostgreSQL on a Mac
 
-Here's the thing: there are several ways to install Postgres on a Mac, and each one has its own way of being removed. **None of them delete your databases for you.** That's a sensible default, but it also means the biggest files can stick around after you think you're done.
+There are several ways to install Postgres on a Mac, and each one has its own way of being removed. **None of them delete your databases for you**, so the biggest files can stick around after you think you're done.
 
 ## First, figure out how Postgres was installed
 
@@ -32,21 +32,22 @@ which -a psql postgres
 
 The path tells you which set of steps you need:
 
-| If the path starts with...                                           | You installed it with...                            |
-| -------------------------------------------------------------------- | --------------------------------------------------- |
-| `/opt/homebrew` (Apple silicon), or `/usr/local` (most Intel Macs)   | [Homebrew](#uninstall-postgres-with-homebrew)       |
-| `/Applications/Postgres.app`                                         | [Postgres.app](#uninstall-postgresapp)              |
-| `/Library/PostgreSQL`                                                | [The EDB installer](#uninstall-postgres-installed-with-the-edb-installer) |
-| `/opt/local`                                                         | [MacPorts](#uninstall-postgres-with-macports)       |
+| If the path starts with...                                                            | You installed it with...                                                  |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `/opt/homebrew` (Apple silicon), or `/usr/local` (Intel, if `brew list` shows it too) | [Homebrew](#uninstall-postgres-with-homebrew)                             |
+| `/Applications/Postgres.app`                                                          | [Postgres.app](#uninstall-postgresapp)                                    |
+| `/Library/PostgreSQL`                                                                 | [The EDB installer](#uninstall-postgres-installed-with-the-edb-installer) |
+| `/opt/local`                                                                          | [MacPorts](#uninstall-postgres-with-macports)                             |
 
-If nothing comes back, Postgres may still be there without being on your `PATH`. Check the usual spots:
+If you get `not found`, or you think there's another copy, Postgres may still be there without being on your `PATH`. Homebrew and MacPorts can both install versions that `which` won't show. Check the usual spots:
 
 ```bash
 ls -d /Library/PostgreSQL /Applications/Postgres.app
 brew list --formula | grep -E 'postgresql|libpq'
+port installed | grep postgresql
 ```
 
-More than one match? That's common. Work through the steps for each one.
+If you find more than one, work through the steps for each.
 
 ## Back up anything you want to keep
 
@@ -56,7 +57,9 @@ If there's any chance you'll want your data later, export it _before_ you uninst
 pg_dumpall > ~/postgres-backup.sql
 ```
 
-If you used the EDB installer, add `-U postgres` to connect as the default user. Open the file and make sure your data is really in there before you go any further.
+That only backs up one server: whichever is on the default port. If you have more than one, run it once for each, adding `-p` with that server's port and using a different filename every time. Use the `pg_dumpall` that came with that version, because an older one will refuse to dump a newer server. If it isn't on your `PATH`, use the full path, like `"$(brew --prefix)/opt/postgresql@17/bin/pg_dumpall"` or `/Library/PostgreSQL/17/bin/pg_dumpall`.
+
+If you used the EDB installer or MacPorts, add `-U postgres` to connect as the default user. Open each backup and make sure your data is really in there before you go any further.
 
 <Aside type="warning">
   The `rm -rf` commands below permanently delete your databases. They skip the
@@ -78,7 +81,7 @@ brew services stop postgresql@17
 brew uninstall postgresql@17
 ```
 
-**Use the full name, including the version.** Plain `postgresql` is an alias that Homebrew points at a newer release over time, so `brew uninstall postgresql` may not match the version on your machine.
+**Use the full name, including the version.** Plain `postgresql` is an alias that Homebrew moves to newer releases over time, so `brew uninstall postgresql` could fail, or remove the wrong version.
 
 Your databases are still on disk at this point. Take a look at what's there:
 
@@ -93,7 +96,7 @@ rm -rf "$(brew --prefix)/var/postgresql@17"
 rm -f "$(brew --prefix)/var/log/postgresql@17.log"
 ```
 
-Homebrew also leaves some dead symlinks behind. This cleans them up:
+Homebrew also leaves some dead symlinks behind. This clears broken links and empty folders across your whole Homebrew install, not just for Postgres:
 
 ```bash
 brew cleanup --prune-prefix
@@ -113,9 +116,9 @@ If Homebrew tells you another package depends on it, leave it alone - something 
 
 These steps come from the [Postgres.app docs](https://postgresapp.com/documentation/install.html):
 
-1. Quit Postgres.app. If there's an elephant in your menu bar, quit it from there.
+1. Quit Postgres.app. If there's an elephant in your menu bar, quit it from there. If it offers to continue in the background, choose **Quit**.
 2. Drag Postgres.app from your Applications folder to the Trash.
-3. Delete your databases, if you don't need them:
+3. Delete your databases, if you don't need them. This removes the data for every Postgres version you ran in the app, unless you picked a custom location:
 
 ```bash
 rm -rf ~/Library/Application\ Support/Postgres
@@ -128,38 +131,43 @@ defaults delete com.postgresapp.Postgres2
 sudo rm /etc/paths.d/postgresapp
 ```
 
-If either of those last two says the file or domain doesn't exist, you never had it, and you can move on.
+If either command says the file or domain doesn't exist, there's nothing to remove, and you can move on.
 
 ## Uninstall Postgres installed with the EDB installer
 
-This is the installer from EDB (formerly EnterpriseDB) that [postgresql.org](https://www.postgresql.org/download/macosx/) links to, and it's the messiest one to remove. It comes with an uninstaller, which lives in a folder named for your version of Postgres:
+This is the installer from EDB (formerly EnterpriseDB) that [postgresql.org](https://www.postgresql.org/download/macosx/) links to, and it's the messiest one to remove. Before you start, check which versions you have and where their data lives, because the uninstaller clears that record:
 
 ```bash
 ls /Library/PostgreSQL
+grep DataDirectory /etc/postgres-reg.ini
+```
+
+Then run the uninstaller, which lives in the folder for your version of Postgres:
+
+```bash
 open /Library/PostgreSQL/17/uninstall-postgresql.app
 ```
 
-Follow the prompts and enter your password when it asks. At the end, it'll tell you that [it didn't remove the data directory or the `postgres` user](https://www.enterprisedb.com/docs/supported-open-source/postgresql/installer/05_uninstalling_postgresql/). That's on purpose, and the rest is up to you.
+Follow the prompts and enter your password when it asks. At the end, it'll tell you that [it didn't remove the data directory or the `postgres` user](https://www.enterprisedb.com/docs/supported-open-source/postgresql/uninstalling/). That's on purpose, so you'll need to remove both yourself.
 
-Delete the version you uninstalled, including its data:
+Delete the folder for the version you uninstalled. This removes everything left in it, including your data if you kept the default location (`/Library/PostgreSQL/17/data`). If you chose a different data directory, you'll need to delete that separately:
 
 ```bash
 sudo rm -rf /Library/PostgreSQL/17
 ```
 
-If that was your only version, remove the installer's registry file and the `postgres` user account too:
+If that was your only version, remove the installer's registry file and the `postgres` user account too. Skip the second command if you also have Postgres from MacPorts, because it uses an account with the same name:
 
 ```bash
 sudo rm /etc/postgres-reg.ini
 sudo dscl . -delete /Users/postgres
 ```
 
-Skip that second command if you also have Postgres from MacPorts, because it uses an account with the same name.
-
 <Aside type="info">
   Older guides, including the one I followed in 2019, tell you to delete
   `/etc/sysctl.conf` as well. Don't do that blindly. Other software can put
-  settings in that file, so open it first and only remove what you recognize.
+  settings in that file, so open it first and only remove lines you know came
+  from Postgres.
 </Aside>
 
 ## Uninstall Postgres with MacPorts
@@ -178,6 +186,8 @@ Then delete the data, if you're done with it:
 sudo rm -rf /opt/local/var/db/postgresql17
 ```
 
+MacPorts also leaves behind a `postgres` user and group. They're harmless, so you can leave them alone.
+
 ## Make sure Postgres is really gone
 
 Open a new Terminal window and run these:
@@ -188,7 +198,7 @@ pgrep -fl postgres
 sudo lsof -nP -iTCP:5432 -sTCP:LISTEN
 ```
 
-You're looking for no paths from the first command, and no output at all from the other two. Postgres listens on port `5432` by default, so if something shows up there, you've probably got a second install to track down.
+If Postgres is gone, the first command won't find any paths, and the other two won't print anything. Postgres listens on port `5432` by default, so if something shows up there, it could be a second install, or something like a Docker container.
 
 If Terminal complains about a missing Postgres folder, look for a leftover `PATH` line in `~/.zshrc` or `~/.zprofile` and delete it.
 
@@ -198,7 +208,7 @@ If Terminal complains about a missing Postgres folder, look for a leftover `PATH
 
 Back in 2019, the gods of web search brought me to [this beautiful gist](https://gist.github.com/Atlas7/b1a40a2ffd85728b33e7) on GitHub, which listed everything I needed to do to remove Postgres 9.x. (I've also [forked](https://gist.github.com/mbifulco/1e44a2e9b7e3bd784f01ef5a138da829) the gist, in case the original ever disappears 😅).
 
-It seems to have originally come from [this blog post](https://hzchirs-blog.logdown.com/posts/142678-how-completely-uninstall-postgresql-9x-on-mac-osx) from 2013, which was not returned by my Bing-fu (yeah, you read that right).
+I don't want to take any credit for the work - it seems to have originally come from [this blog post](https://web.archive.org/web/20230104033706/http://hzchirs-blog.logdown.com/posts/142678-how-completely-uninstall-postgresql-9x-on-mac-osx) from 2013, which was not returned by my Bing-fu (yeah, you read that right).
 
 If you're here because your disk is full too, you might also want to read about how [I reclaimed 10GB of disk space from node_modules](https://mikebifulco.com/posts/reclaimed-10gb-of-disk-space-from-node-modules).
 
