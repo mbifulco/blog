@@ -112,6 +112,7 @@ const PostPage: NextPage<PostPageProps> = ({
     updated,
     tags,
     title,
+    seoTitle,
     excerpt,
     slug,
   } = frontmatter;
@@ -143,7 +144,7 @@ const PostPage: NextPage<PostPageProps> = ({
       >
         <SEO
           canonical={router.asPath}
-          title={title}
+          title={seoTitle ?? title}
           description={excerpt}
           image={coverImageUrl}
           ogType="article"
