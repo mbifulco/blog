@@ -1,89 +1,66 @@
 ---
 title: 'SEO for Devs: Own your work with canonical tags'
 seoTitle: 'How to add a canonical tag in HTML and Next.js'
-excerpt: 'Learn what a canonical tag is, where to put it in your HTML, and how to add one in Next.js, Medium, Dev.to, and Hashnode so your original work gets the credit.'
+excerpt: 'Learn what a canonical tag is, where to put it in your HTML, and how to add one in Next.js, Medium, Dev.to, and Hashnode to point search engines at your original.'
 tags: [seo, nextjs]
 slug: own-your-work-with-canonical-tags
 coverImagePublicId: posts/own-your-work-with-canonical-tags/cover
 date: 07-12-2024
 updated: 01-01-2027
-tldr: 'A canonical tag is a `<link rel="canonical" href="..." />` tag in your page `<head>` that tells search engines which URL is the original, authoritative home of the content. Use one when you cross-post to sites like Medium, Dev.to, or Hashnode so the original on your own site gets the SEO credit. In Next.js, add a single `<link>` via `next/head` (pages router) or the `alternates.canonical` field in `generateMetadata` (app router).'
+tldr: 'A canonical tag is a `<link rel="canonical" href="..." />` tag in your page `<head>` that tells search engines which URL you consider the original. Use one full URL per page, and include it on the original page too. Set one when you cross-post to sites like Medium, Dev.to, or Hashnode, but treat it as a strong hint: Google can still pick a different URL. In Next.js, add a single `<link>` via `next/head` (pages router) or the `alternates.canonical` field in `generateMetadata` (app router).'
 ---
 
-## Canonically Speaking: Own Your Work
+## How to add a canonical tag in HTML
 
-You've gone through the trouble of planning, outlining, and writing an article - the product of hours (or sometimes days) of work. After publishing your work on your own site, you take the time to cross-post it on Hashnode, Medium, Dev.to, and Reddit, to get more eyes on it.
-
-Great news: your work is a success! You're racking up likes and upvotes, and people are leaving thoughtful comments.
-
-Some time later, you open up an incognito window, and do a Google search for your article, and it pops up!
-
-...but wait, why is the top result Medium, and not `yourgreatwebsite.com`?
-
-It sounds like it's time you learned about the `canonical` tag, its value for SEO, and why it matters if you're trying to build a brand for yourself, or for a product you're working on.
-
-## What is a Canonical Tag?
-
-The **canonical tag** is a specially formatted `<link />` tag in HTML which lets you specify the "canonical" or original version of the content on a given page. The Google crawler and other search engines use these in combination with a few other signals to determine which domain "owns" the content being shown.
-
-In other words: **canonical tags tell search engines which URL should be considered the official home of whatever is on that page**.
-
-### How to add a canonical tag in HTML
-
-Canonical tags go in the `<head>` section of an html page, and they look like this:
+Put a `<link>` tag with `rel="canonical"` in the `<head>` of your page, and point its `href` at the URL you want search engines to treat as the original:
 
 ```html
 <head>
-  <!--
-    you'll probably have a bunch of other stuff here,
-    like title, stylesheet, and meta tags.
-  -->
+  <title>Some article</title>
   <link rel="canonical" href="https://www.yoursite.com/some-article" />
 </head>
 ```
 
-**Important:** Your page should have _only one_ canonical tag. Adding more than one can have negative or unintended effects on your search rankings!
+That's the whole thing. There are 4 rules to get right:
 
-### Some great reasons to use Canonical Tags
+1. **Put it in the `<head>`.** Google [only accepts the tag there](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), and ignores it in the `<body>`.
+2. **Use the full URL.** Write `https://www.yoursite.com/some-article`, not `/some-article`. Match your real URL exactly, including `https`, `www`, and any trailing slash.
+3. **Use _only one_ per page.** Two canonical tags that disagree send search engines a mixed message.
+4. **Add it to the original page, too.** A page whose canonical points to itself is called self-referencing, and Google recommends it.
 
-When your work is posted in multiple places online, canonical tags tells search crawlers which version should be considered the authoritative source.
+## What is a canonical tag?
 
-If you cross post and don't use a canonical tag, it can lead to your poor search rankings _everywhere_ for your work. This means that even if you get a boost initially from sharing on Hashnode, Medium, or Dev.to, it can actually _hurt_ your chances to rank well in the long run.
+You've gone through the trouble of planning, outlining, and writing an article. You publish it on your own site, then cross-post it to Hashnode, Medium, and Dev.to to get more eyes on it. Some time later you search for it, and there it is!
 
-In theory, this means that the signals search crawlers use to rank your articles (like backlinks and traffic statistics) should be attributed to the original source on your site. That's great news, because more backlinks and clicks through to your work _should_ increase visibility on search engine results pages (SERPs).
+...but wait, why is the top result Medium, and not `yourgreatwebsite.com`?
 
-### Another benefit: Protection Against Content Theft
+When the same content lives at more than one URL, search engines pick one to show. **A canonical tag tells them which URL _you_ think it should be.** Links pointing at the duplicates can then count toward the URL that gets picked.
 
-Eventually, your high-traffic articles will copied and republished without your permission by spammy content aggregator sites looking to build traffic for themselves.
+Here's the thing: it's a strong hint, not a command. Google weighs your canonical tag alongside redirects, your sitemap, and the content itself, and it can choose a different URL.
 
-By having a canonical tag _on your site_ from the start, and having it indexed by search engines, you ensure that these spam sites don't win by stealing your content. The canonical tag helps search engines recognize your original work and prioritize it in search results.
+### When to use one
+
+- **The same page loads at several URLs.** Think `/some-article` and `/some-article?utm_source=newsletter`.
+- **You cross-post.** Set the canonical on each copy to the original on your site.
+- **You publish one thing in two formats**, like an article and a PDF.
+
+### What a canonical tag won't do
+
+It won't guarantee that your original outranks a cross-post. Google's current advice is that canonical tags [aren't recommended for avoiding duplication by syndication partners](https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting), because the pages around the content are often very different. Having the partner block indexing of their copy works better, if they'll do it.
+
+I'd still set a canonical everywhere you can when you cross-post. It takes seconds, and it states clearly where the original lives. Just don't treat it as a guarantee.
+
+It won't stop content thieves, either. If a copycat site outranks you with your own work, Google's advice is to contact the site's host, or file a DMCA removal request.
 
 ---
 
 ## How to add canonical tags in Next.js
 
-Thankfully, it's not particularly complicated to add canonical tags to your site. The long and short of it is that you need to add a `<link>` tag to the `<head>` section of your HTML pages, specifying the canonical URL of the content.
+How you do this depends on which router your site uses. I'll start with the pages router. If you're on the App Router, [skip ahead](#add-a-canonical-tag-with-the-nextjs-app-router).
 
-As an example here's a simple, step-by-step guide to implementing canonical tags in a Next.js site using the pages router:
+### Add a canonical tag with the pages router
 
-### Create a New Next.js project
-
-If you haven't already, you can create a new Next.js project by running the following commands in your terminal:
-
-```bash
-npx create-next-app@latest my-nextjs-site
-cd my-nextjs-site
-```
-
-### Install the Next.js Head Component
-
-Next.js provides a built-in `<Head />` component to help you manage the `<head>` section of your HTML. You don't need to install anything additional for this; it's already included with Next.js.
-
-_A word of caution:_ Using a `<Head />` tag on any page in your site gives you a way to add content to the `<head />` section rendered on the final page. This is super convenient, but that also makes it easy to unintentionally include more than one of these puppies per page -- and you don't want to do that.
-
-### Add the Canonical Tag to Your Pages
-
-Adding the tag to a single page is straightforward - toss it between `<Head>` tags, and make sure the `href` attribute has the _exact_ same URL as this page will. **If your site pages have a trailing slash `example.com/hello/`, make sure to include it!**
+Next.js comes with a `<Head>` component for adding things to the `<head>` of your page. Toss the tag between `<Head>` tags, and make sure the `href` attribute has the _exact_ same URL as this page will. **If your site pages have a trailing slash `example.com/hello/`, make sure to include it!**
 
 ```jsx
 import Head from 'next/head';
@@ -93,7 +70,7 @@ export default function Home() {
     <div>
       <Head>
         <title>My Next.js Site</title>
-        <link rel="canonical" href="https://www.yoursite.com/" />
+        <link rel="canonical" href="https://www.yoursite.com/" key="canonical" />
       </Head>
       <h1>Welcome to My Next.js Site</h1>
     </div>
@@ -101,9 +78,11 @@ export default function Home() {
 }
 ```
 
-You can add the canonical tag to other pages in the same way - just make sure to replace the href value with the correct, specifc URL for each page.
+Don't skip that `key`. Any component can render its own `<Head>`, so it's easy to end up with two canonical tags on one page. In Next.js 16, if 2 components each add a canonical without a `key`, both tags end up in the HTML. With `key="canonical"` on each of them, only the last one does.
 
-### Set the Canonical URL for article pages
+Do the same on your other pages, with the correct URL for each one.
+
+### Set the canonical URL for dynamic routes
 
 For more complex sites, especially those with pages generated from Markdown or a CMS, you'll likely want to set the canonical URL dynamically. Here's a simplified example of how you might accomplish this using `next/router`:
 
@@ -114,7 +93,7 @@ import { useRouter } from 'next/router';
 export default function BlogPost() {
   const router = useRouter();
 
-  // ƒor https://example.com/articles/my-good-article,
+  // For https://example.com/articles/my-good-article,
   // this will contain something like "/articles/my-good-article"
   // (asPath includes query params, so strip those off)
   const path = router.asPath.split(/[?#]/)[0];
@@ -132,7 +111,7 @@ export default function BlogPost() {
     <div>
       <Head>
         <title>Blog Post Title</title>
-        <link rel="canonical" href={canonicalUrl} />
+        <link rel="canonical" href={canonicalUrl} key="canonical" />
       </Head>
       <h1>Blog Post Content</h1>
     </div>
@@ -170,21 +149,72 @@ export default async function Page({ params }: Props) {
 }
 ```
 
-### Verify the Implementation
+#### Watch out for canonicals in your root layout
 
-After adding canonical tags, it's essential to verify their implementation. You can use tools like [Google's URL Inspection Tool](https://support.google.com/webmasters/answer/9012289?hl=en) in Search Console to check if your pages are being indexed correctly with the canonical tag.
+This one is sneaky. Metadata in a layout is inherited by every page that doesn't set its own. So if your root layout does this:
 
-<Image
-  publicId="posts/own-your-work-with-canonical-tags/google-search-console"
-  alt="Google Search Console showing the URL Inspection Tool"
-  caption="Use Google's URL Inspection Tool to verify that your pages are being indexed correctly with the canonical tag"
-/>
+```tsx
+// app/layout.tsx - don't do this
+export const metadata: Metadata = {
+  metadataBase: new URL('https://www.yoursite.com'),
+  alternates: { canonical: '/' },
+};
+```
 
-By following these steps, you'll ensure that search engines recognize your original content, helping you build your personal brand and protect your work from content theft.
+...then your `/about` page tells search engines that its canonical URL is your _home page_.
 
-## Bonus points: set canonical URLs in places where you crosspost
+**Keep `metadataBase` in the root layout, and set `alternates.canonical` on each page.**
 
-Many community blogging platforms contain tools that will let you set a canonical URL on your posts. This is a step you should absolutely take when it is available - it's a way to explicitly tell crawlers that if they're crawling your article on some other site, they should consider your original site the owner.
+## Canonical tags for dynamic URLs and JavaScript
+
+Tracking parameters, filters, and sort orders all create new URLs for the same page. If the content is essentially the same, leave the parameters out of the canonical:
+
+| URL                              | Canonical URL        |
+| -------------------------------- | -------------------- |
+| `/some-article?utm_source=email` | `/some-article`      |
+| `/shoes?sort=price`              | `/shoes`             |
+| `/watch?v=abc123`                | `/watch?v=abc123`    |
+
+(I've shortened these to fit. Yours should be full URLs.)
+
+That last one keeps its parameter because `v` decides what's on the page. Without it, every video would claim to be the same page.
+
+If your site renders in the browser with JavaScript, put the canonical in the HTML your server sends, and make sure your scripts don't change it later. If you can't do that, Google's advice is to leave it out of the HTML and set it only with JavaScript, so there's never a conflicting value.
+
+## Using a canonical tag across different domains
+
+A canonical tag can point to a different domain. It's not always the best tool for the job, though:
+
+- **You're moving to a new domain:** use a permanent (301 or 308) redirect. It's a strong signal, and it takes your readers to the right place.
+- **You need to keep both copies online:** use a canonical tag on the copy, pointing to the original.
+- **You have versions for different languages or regions:** use `hreflang`, and let each version's canonical point to a page in the same language.
+
+## Adding a canonical URL to a PDF
+
+A PDF doesn't have a `<head>`, so you send the canonical as an HTTP header instead. In Next.js, you can do that in `next.config.js`:
+
+```js
+module.exports = {
+  async headers() {
+    return [
+      {
+        source: '/downloads/white-paper.pdf',
+        headers: [
+          {
+            key: 'Link',
+            value:
+              '<https://www.yoursite.com/articles/white-paper>; rel="canonical"',
+          },
+        ],
+      },
+    ];
+  },
+};
+```
+
+## How to set a canonical URL when you cross-post
+
+Many community blogging platforms contain tools that will let you set a canonical URL on your posts. This is a step you should absolutely take when it is available - it tells crawlers that reach your article on some other site where the original lives.
 
 In other words, when you post on Dev.to, you should add metadata to your post _there_ to indicate that it was _originally_ posted on `yoursite.com`.
 
@@ -201,13 +231,20 @@ To [set the canonical URL of a post on Dev.to](https://dev.to/p/editor_guide#fro
 ```md
 ---
 title: Hello this is a post
-canonical_url: https://yoursite.com/article/some-article`
+canonical_url: https://yoursite.com/article/some-article
 ---
 ```
 
 ### Setting a canonical URL on Medium
 
-To [set the canonical URL of a post on Medium](https://help.medium.com/hc/en-us/articles/360033930293-Set-a-canonical-link), you'll use the three dot button `...` on your post and select "This story was originally published elsewhere" from the menu
+To [set the canonical URL of a post on Medium](https://help.medium.com/hc/en-us/articles/360033930293-Set-a-canonical-link), use the web editor:
+
+1. Open your story in edit mode, and click the three dot button `...` in the top right.
+2. Click `More settings`, and scroll to _Advanced Settings_.
+3. Select "This story was originally published elsewhere," and enter the URL of your original.
+4. Click `Save canonical link`, then `Publish` your changes.
+
+If you bring your post in with Medium's own import tool, it sets the canonical link for you.
 
 ### Setting a canonical URL on Hashnode
 
@@ -219,15 +256,39 @@ LinkedIn _desperately_ wants you to use their "write an article" feature to shar
 
 Instead, just share a link to your article in a regular post - it may not do as well in their feed algorithm, but at least there they'll honor your canonicals.
 
-## Protect your work and boost your SEO with canonical tags
+## How to check your canonical tag
 
-All told, this is a tiny amount of work to protect your IP, send search traffic your way, and build your brand. It's one of those things that many devs overlook. Building SEO traffic for your site has compounding value over time - and learning the fundamentals goes a long way.
+**Start with the page source.** Right click your page, choose "View page source," and search for `canonical`. You should find exactly one tag, with the full URL you expect. This works on your cross-posts, too.
 
-Now get out there and add `<link rel="canonical">` to your articles, before I claim them as my own 😘
+**Then check what Google chose.** Paste your URL into the [URL Inspection Tool](https://support.google.com/webmasters/answer/9012289?hl=en) in Search Console, and compare the canonical you declared with the one Google selected.
+
+<Image
+  publicId="posts/own-your-work-with-canonical-tags/google-search-console"
+  alt="Google Search Console showing the URL Inspection Tool"
+  caption="Use Google's URL Inspection Tool to see which canonical URL Google picked for your page"
+/>
+
+If they don't match, look for one of these.
+
+## Common canonical tag mistakes
+
+- **Every page points to the home page.** In Next.js, check your root layout first.
+- **Two canonical tags on one page.** Often one comes from a template and another from a plugin or component.
+- **Your signals disagree.** Your sitemap, internal links, and canonical tags should all use the same URL.
+- **The canonical URL is broken.** It should load normally, not redirect or return a 404.
+- **The canonical URL is blocked.** Don't use `noindex` or `robots.txt` on the page you want people to find.
+
+Fixed something? Give it time. Google says it can hold pages in a duplicate group for up to two weeks.
+
+## Go claim your work
+
+This is a tiny amount of work, and it's one of those things that many devs overlook. Open your most popular article, view the source, and search for `canonical`.
+
+If it's not there, go add it before I claim your article as my own 😘
 
 ## More reading on SEO
 
-I have [written _gobs_ about SEO for developers](https://mikebifulco.com/tags/seo) - if you liked this article, you may want to out these as well:
+I have [written _gobs_ about SEO for developers](https://mikebifulco.com/tags/seo) - if you liked this article, you may want to check these out as well:
 
 - [How to set up self-healing URLs in Next.js for better SEO](https://mikebifulco.com/posts/self-healing-urls-nextjs-seo)
 - [How to add JSON-LD structured data to a Next.js site](https://mikebifulco.com/posts/structured-data-json-ld-for-next-js-sites)
@@ -238,18 +299,21 @@ I have [written _gobs_ about SEO for developers](https://mikebifulco.com/tags/se
 
 <FAQ>
   <FAQItem question="What is a canonical tag?">
-    A canonical tag is a specially formatted `<link rel="canonical" href="..." />` tag that lives in the `<head>` of an HTML page. It lets you specify the original or "canonical" version of the content on that page. Search engines like Google use it, along with a few other signals, to decide which URL should be considered the official home of the content.
+    A canonical tag is a specially formatted `<link rel="canonical" href="..." />` tag that lives in the `<head>` of an HTML page. It lets you specify the original or "canonical" version of the content on that page. Search engines like Google treat it as a strong hint, along with other signals like redirects and sitemaps, when they decide which URL to show.
   </FAQItem>
   <FAQItem question="When should I use a canonical tag?">
-    Use one whenever your work appears in multiple places online, especially when you cross-post. If you publish on your own site and then cross-post to Hashnode, Medium, or Dev.to without a canonical tag, it can hurt your search rankings everywhere. The canonical tag points crawlers back to your original so the backlinks and traffic credit accrue to your site.
+    Use one whenever the same content is available at more than one URL. That includes pages with tracking parameters, and articles you cross-post to Hashnode, Medium, or Dev.to. Google also recommends adding one to the original page, pointing to itself.
   </FAQItem>
   <FAQItem question="How many canonical tags should a page have?">
-    Exactly one. A page should have **only one** canonical tag. Adding more than one can have negative or unintended effects on your search rankings. In Next.js, watch out for accidentally rendering more than one `<Head />` per page.
+    Exactly one. A page should have **only one** canonical tag. Adding more than one can have negative or unintended effects on your search rankings. In Next.js, add `key="canonical"` to the tag in each `<Head>` so that only one is rendered.
   </FAQItem>
   <FAQItem question="How do I add a canonical tag in Next.js?">
     With the pages router, import `Head` from `next/head` and drop a `<link rel="canonical" href="..." />` inside it, using the exact, absolute URL of the page (including a trailing slash if your URLs have one). With the app router, return an `alternates: { canonical: '/your-path' }` object from `generateMetadata`, and set `metadataBase` so Next can build complete URLs from relative paths.
   </FAQItem>
+  <FAQItem question="Can a canonical tag point to a different domain?">
+    Yes. Use the full URL of the original page. Treat it as a hint, though: Google doesn't recommend canonical tags for avoiding duplication by syndication partners. If you're moving to a new domain for good, use a permanent redirect instead.
+  </FAQItem>
   <FAQItem question="Can I set a canonical URL on platforms where I cross-post?">
-    Yes, and you should whenever the option exists. [Dev.to](https://dev.to/p/editor_guide#front-matter) supports a `canonical_url` field in front matter, [Medium](https://help.medium.com/hc/en-us/articles/360033930293-Set-a-canonical-link) lets you mark a story as originally published elsewhere, and [Hashnode](https://support.hashnode.com/en/articles/6556971-how-to-set-a-canonical-link) has a republishing setting in Draft Settings. LinkedIn articles do not support canonical tags, so share a plain link to your original instead.
+    Yes, and you should whenever the option exists. [Dev.to](https://dev.to/p/editor_guide#front-matter) supports a `canonical_url` field in front matter, [Medium](https://help.medium.com/hc/en-us/articles/360033930293-Set-a-canonical-link) has a setting under More settings, in Advanced Settings, and [Hashnode](https://support.hashnode.com/en/articles/6556971-how-to-set-a-canonical-link) has a republishing setting in Draft Settings. LinkedIn articles do not support canonical tags, so share a plain link to your original instead.
   </FAQItem>
 </FAQ>
