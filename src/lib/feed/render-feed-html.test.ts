@@ -13,7 +13,7 @@ describe('renderFeedHtml', () => {
   it('renders markdown as HTML', async () => {
     const html = await render(['## Hello', '', 'Some **words**.']);
 
-    expect(html).toContain('<h2>Hello</h2>');
+    expect(html).toContain('<h2 id="hello">Hello</h2>');
     expect(html).toContain('<p>Some <strong>words</strong>.</p>');
   });
 
@@ -28,7 +28,7 @@ describe('renderFeedHtml', () => {
 
     expect(html).not.toContain('SponsoredSection');
     expect(html).toContain('Sponsored by Acme');
-    expect(html).toContain('<h3>Buy Acme</h3>');
+    expect(html).toContain('<h3 id="buy-acme">Buy Acme</h3>');
     expect(html).toContain(
       '<a href="https://acme.test" rel="sponsored">Try it</a>'
     );
@@ -40,14 +40,14 @@ describe('renderFeedHtml', () => {
       '',
       '<a href="/shop">shop</a>',
       '',
-      '![cat](/cat.png)',
+      '![cat](/favicon-32x32.png)',
     ]);
 
     expect(html).toContain('href="https://mikebifulco.com/tools#posthog"');
     expect(html).toContain(`href="${URL}#more"`);
     expect(html).toContain('href="mailto:a@b.test"');
     expect(html).toContain('href="https://mikebifulco.com/shop"');
-    expect(html).toContain('src="https://mikebifulco.com/cat.png"');
+    expect(html).toContain('src="https://mikebifulco.com/favicon-32x32.png"');
   });
 
   it('keeps JSX captions and does not emit preload links', async () => {

@@ -2,11 +2,12 @@
 import type { ComponentProps, FC, PropsWithChildren, ReactNode } from 'react';
 import type { MDXComponents } from 'mdx/types';
 import { MDXRemote } from 'next-mdx-remote';
-import { serialize } from 'next-mdx-remote/serialize';
 import { renderToStaticMarkup } from 'react-dom/server';
-import remarkGfm from 'remark-gfm';
 
+import { embedLinks } from '@lib/embed-links';
+import { droppedComponents } from '@lib/markdown-export/component-handlers';
 import { getCloudinaryImageUrl } from '@utils/images';
+import { serialize } from '@utils/mdx';
 
 type HastNode = {
   data?: { _mdxExplicitJsx?: boolean };
@@ -48,10 +49,25 @@ const Quote: FC<PropsWithChildren<{ author?: string }>> = ({
   </blockquote>
 );
 
-const LinkOut: FC<{ href: string; label: string }> = ({ href, label }) => (
-  <p>
-    <a href={href}>{label}</a>
-  </p>
+// Readers strip embed scripts, so link to the original instead.
+const embedComponents: MDXComponents = Object.fromEntries(
+  Object.entries(embedLinks).map(([name, resolve]) => [
+    name,
+    (props: Record<string, string | undefined>) => {
+      const link = resolve(props);
+      return link ? (
+        <p>
+          <a href={link.url}>{link.label}</a>
+        </p>
+      ) : null;
+    },
+  ])
+);
+
+// Shared with the Markdown export. SponsoredSection is on that list too, but
+// `feedComponents` overrides it because ads stay in the feed.
+const omittedComponents: MDXComponents = Object.fromEntries(
+  [...droppedComponents].map((name) => [name, Nothing])
 );
 
 type FeedImageProps = {
@@ -124,6 +140,9 @@ const feedComponents = (baseUrl: string): MDXComponents => {
   );
 
   return {
+    ...embedComponents,
+    ...omittedComponents,
+
     a: Anchor,
     Link: Anchor,
     img: ({ src, alt, ...props }: ComponentProps<'img'>) => (
@@ -162,39 +181,6 @@ const feedComponents = (baseUrl: string): MDXComponents => {
       </>
     ),
     SponsoredSection: FeedSponsor,
-
-    // Readers strip embed scripts, so link to the original instead.
-    YouTube: ({
-      youTubeId,
-      youTubePlaylistId,
-    }: {
-      youTubeId?: string;
-      youTubePlaylistId?: string;
-    }) => (
-      <LinkOut
-        href={
-          youTubeId
-            ? `https://www.youtube.com/watch?v=${youTubeId}`
-            : `https://www.youtube.com/playlist?list=${youTubePlaylistId}`
-        }
-        label="Watch on YouTube"
-      />
-    ),
-    Vimeo: ({ vimeoId }: { vimeoId: string }) => (
-      <LinkOut href={`https://vimeo.com/${vimeoId}`} label="Watch on Vimeo" />
-    ),
-    Tweet: ({ tweetLink }: { tweetLink: string }) => (
-      <LinkOut href={`https://twitter.com/${tweetLink}`} label="View on X" />
-    ),
-    Threads: ({ url }: { url: string }) => (
-      <LinkOut href={url} label="View on Threads" />
-    ),
-
-    // Interactive or decorative, with nothing to show in a reader.
-    Colophon: Nothing,
-    Script: Nothing,
-    CenteredTextDemo: Nothing,
-    TextPrettyDemo: Nothing,
   };
 };
 
@@ -207,12 +193,7 @@ export const renderFeedHtml = async (
   url: string
 ): Promise<string> => {
   const source = await serialize(content, {
-    // Locally authored content, same as `serialize` in @utils/mdx.
-    blockJS: false,
-    mdxOptions: {
-      remarkPlugins: [remarkGfm],
-      rehypePlugins: [rehypeMapLiteralTags],
-    },
+    rehypePlugins: [rehypeMapLiteralTags],
   });
 
   return renderToStaticMarkup(

@@ -1,4 +1,5 @@
 import type { Heading } from '@data/content-types';
+import type { PluggableList } from 'unified';
 import GithubSlugger from 'github-slugger';
 import { serialize as serializeMdx } from 'next-mdx-remote/serialize';
 import imageSize from 'rehype-img-size';
@@ -44,7 +45,15 @@ export const getHeadings = (source: string): Heading[] => {
   return headings;
 };
 
-export const serialize = async (content: string) => {
+type SerializeOptions = {
+  /** Extra rehype plugins, run after the shared ones. */
+  rehypePlugins?: PluggableList;
+};
+
+export const serialize = async (
+  content: string,
+  { rehypePlugins = [] }: SerializeOptions = {}
+) => {
   const mdxSource = await serializeMdx(content, {
     // All MDX content except the about page is authored locally, not user-submitted.
     // The about page MDX is fetched at build time from our own GitHub repository, which we control,
@@ -57,6 +66,7 @@ export const serialize = async (content: string) => {
       rehypePlugins: [
         [imageSize, { dir: 'public' }],
         rehypeSlug, // add IDs to any h1-h6 tag that doesn't have one, using a slug made from its text
+        ...rehypePlugins,
       ],
     },
   });

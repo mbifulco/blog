@@ -1,6 +1,7 @@
 import type { Paragraph, RootContent } from 'mdast';
 import type { JsxHandler } from './types';
 
+import { embedLinks } from '@lib/embed-links';
 import { getCloudinaryImageUrl } from '@utils/images';
 
 const paragraph = (children: RootContent[]): Paragraph =>
@@ -58,6 +59,16 @@ const blockquoteHandler: JsxHandler = (_attrs, children) => [
   { type: 'blockquote', children } as RootContent,
 ];
 
+const embedHandlers = Object.fromEntries(
+  Object.entries(embedLinks).map(([name, resolve]): [string, JsxHandler] => [
+    name,
+    (attrs) => {
+      const link = resolve(attrs);
+      return link ? [linkParagraph(link.url, link.label)] : [];
+    },
+  ])
+);
+
 export const componentHandlers: Record<string, JsxHandler> = {
   Image: imageHandler,
   OrtonEffectImage: imageHandler,
@@ -72,26 +83,7 @@ export const componentHandlers: Record<string, JsxHandler> = {
     ...children,
   ],
 
-  YouTube: (attrs) => {
-    const id = attrs.youTubeId ?? attrs.id;
-    if (!id) return [];
-    return [
-      linkParagraph(
-        `https://www.youtube.com/watch?v=${id}`,
-        'Watch on YouTube'
-      ),
-    ];
-  },
-
-  Tweet: (attrs) => {
-    const url = attrs.url ?? attrs.tweetLink;
-    return url ? [linkParagraph(url, 'View on X')] : [];
-  },
-
-  Threads: (attrs) => {
-    const url = attrs.url ?? attrs.href;
-    return url ? [linkParagraph(url, 'View on Threads')] : [];
-  },
+  ...embedHandlers,
 
   Link: (attrs, children) => {
     if (!attrs.href) return children;
